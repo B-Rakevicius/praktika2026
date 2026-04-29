@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+env/
+venv/
+ENV/
+*.db
+.pytest_cache/
+.vscode/
+.idea/
+*.xlsx
+debug_enrich.py
+test_e2e_api.py
+reset_admin.py

@@ -1,0 +1,2192 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Žaidimas — Pavadinimas</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    html,body{width:100%;height:100%;}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:linear-gradient(135deg,#f5f1e8 0%,#f0ebe0 100%);background-attachment:fixed;color:#333;display:flex;flex-direction:column;overflow:hidden;position:relative;}
+    body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg width='50' height='50' viewBox='0 0 50 50' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M25 2L41.5 11V29L25 38L8.5 29V11Z' fill='none' stroke='%23d4cec2' stroke-width='0.5' opacity='0.5'/%3E%3C/svg%3E");background-size:50px 50px;pointer-events:none;z-index:0;}
+    body>*{position:relative;z-index:1;}
+
+    header{background:linear-gradient(135deg,#2f4a75 0%,#1f3a55 100%);height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;box-shadow:0 2px 8px rgba(0,0,0,.15);flex-shrink:0;z-index:50;}
+    .hl{display:flex;align-items:center;gap:10px;}
+    .menu-btn{background:none;border:none;color:white;font-size:22px;cursor:pointer;padding:6px;border-radius:7px;transition:background .2s;line-height:1;}
+    .menu-btn:hover{background:rgba(255,255,255,.1);}
+    .logo{color:white;font-size:15px;font-weight:700;}
+    .team-badge{background:rgba(255,255,255,.2);color:white;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;}
+    .hr-right{display:flex;align-items:center;gap:6px;}
+    .bets-status-hdr{font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;transition:all .3s;}
+    .bets-open-hdr{background:rgba(39,174,96,.3);color:#7effc0;border:1px solid rgba(39,174,96,.4);}
+    .bets-closed-hdr{background:rgba(231,76,60,.2);color:#ffb3ae;border:1px solid rgba(231,76,60,.3);}
+
+    .sidebar{position:fixed;left:0;top:56px;width:240px;height:calc(100vh - 56px);background:white;border-right:1px solid #e0d9cc;z-index:100;transform:translateX(-100%);transition:transform .35s cubic-bezier(.4,0,.2,1);overflow-y:auto;box-shadow:2px 0 8px rgba(0,0,0,.1);}
+    .sidebar.active{transform:translateX(0);}
+    .sb-head{padding:14px 18px;border-bottom:1px solid #e0d9cc;background:#fafaf8;}
+    .sb-head h2{font-size:14px;font-weight:700;color:#2f4a75;}
+    .sb-item{padding:12px 18px;cursor:pointer;transition:all .18s;color:#555;font-weight:500;font-size:13px;border-left:3px solid transparent;}
+    .sb-item:hover{background:#f5f1e8;color:#2f4a75;border-left-color:#2f4a75;padding-left:22px;}
+    .overlay{position:fixed;top:56px;left:0;width:100%;height:calc(100vh - 56px);background:rgba(0,0,0,0);z-index:99;opacity:0;pointer-events:none;transition:all .3s;}
+    .overlay.active{background:rgba(0,0,0,.4);opacity:1;pointer-events:all;}
+
+    /* Round nav */
+    .round-nav{background:white;border-bottom:1px solid #e0d9cc;padding:8px 14px;display:flex;align-items:center;gap:6px;overflow-x:auto;flex-shrink:0;}
+    .round-nav::-webkit-scrollbar{height:0;}
+    .rnav-label{font-size:11px;font-weight:700;color:#888;white-space:nowrap;margin-right:4px;flex-shrink:0;}
+    .rbtn{padding:5px 13px;border:1.5px solid #d4cec2;border-radius:20px;background:white;font-size:12px;font-weight:700;color:#888;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all .15s;display:flex;align-items:center;gap:4px;}
+    .rbtn:hover{border-color:#2f4a75;color:#2f4a75;}
+    .rbtn.current{background:#2f4a75;color:white;border-color:#2f4a75;}
+    .rbtn.past{background:#f5f1e8;color:#aaa;border-color:#e0d9cc;}
+    .rbtn.viewing{outline:2px solid #f39c12;outline-offset:1px;}
+
+    main{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;}
+
+    .readonly-banner{background:#fef3cd;border:1px solid #ffd966;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:600;color:#856404;display:flex;align-items:center;gap:6px;}
+    .readonly-banner.hidden{display:none;}
+
+    /* Chart card */
+    .chart-card{background:white;border-radius:10px;padding:14px 16px;box-shadow:0 2px 8px rgba(0,0,0,.08);border:1px solid #e8dfd4;}
+    .chart-card-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+    .chart-card-title h3{font-size:13px;font-weight:700;color:#2f4a75;}
+    .chart-card-title span{font-size:10px;color:#aaa;}
+    .chart-wrap{position:relative;height:220px;}
+    .chart-note{font-size:10px;color:#aaa;margin-top:5px;text-align:center;}
+
+    /* Status bar */
+    .status-bar{background:white;border-radius:10px;padding:10px 14px;box-shadow:0 2px 6px rgba(0,0,0,.06);border:1px solid #e8dfd4;display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
+    .stat-chip{display:flex;flex-direction:column;align-items:center;min-width:64px;}
+    .stat-chip .v{font-size:15px;font-weight:700;color:#2f4a75;}
+    .stat-chip .l{font-size:9px;color:#888;text-transform:uppercase;letter-spacing:.3px;margin-top:1px;}
+    .stat-sep{width:1px;height:32px;background:#e0d9cc;flex-shrink:0;}
+
+    /* Energy */
+    .energy-card{background:white;border-radius:10px;padding:12px 14px;box-shadow:0 2px 6px rgba(0,0,0,.06);border:1px solid #e8dfd4;}
+    .energy-card h3{font-size:12px;font-weight:700;color:#2f4a75;margin-bottom:8px;text-transform:uppercase;letter-spacing:.4px;}
+    .energy-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+    @media(max-width:480px){.energy-grid{grid-template-columns:repeat(2,1fr);}}
+    .ebox{background:#f9f7f3;border:1px solid #e8dfd4;border-radius:8px;padding:8px;text-align:center;}
+    .ebox .v{font-size:14px;font-weight:700;color:#2f4a75;}
+    .ebox .l{font-size:9px;color:#888;margin-top:2px;}
+    .ebox.highlight{background:#e8f0fb;border-color:#b8d4f8;}
+
+    /* Bid table */
+    .bid-card{background:white;border-radius:10px;padding:12px 14px;box-shadow:0 2px 6px rgba(0,0,0,.06);border:1px solid #e8dfd4;}
+    .bid-card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+    .bid-card-header h3{font-size:12px;font-weight:700;color:#2f4a75;text-transform:uppercase;letter-spacing:.4px;}
+    .bid-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+    .btn{padding:6px 13px;border:none;border-radius:7px;cursor:pointer;font-weight:600;font-size:12px;transition:all .18s;}
+    .btn-primary{background:linear-gradient(135deg,#2f4a75 0%,#1f3a55 100%);color:white;}
+    .btn-primary:hover{transform:translateY(-1px);box-shadow:0 3px 10px rgba(47,74,117,.3);}
+    .btn-primary:disabled{background:#b0b8c1;cursor:not-allowed;transform:none;box-shadow:none;}
+    .btn-sec{background:#e8dfd4;color:#555;}
+    .btn-sec:hover{background:#ddd5c8;}
+    .btn-warn-sm{padding:4px 10px;border:none;border-radius:6px;cursor:pointer;font-weight:600;font-size:11px;background:linear-gradient(135deg,#e67e22,#ca6f1e);color:white;transition:all .15s;}
+    .btn-warn-sm:hover{transform:translateY(-1px);}
+    .bid-submitted-pill{background:#e8f8f0;color:#1e8449;border:1px solid #a9dfbf;border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;}
+    .bid-draft-pill{background:#fef9e7;color:#d68910;border:1px solid #f9e79f;border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;}
+    .bid-scroll{max-height:400px;overflow-y:auto;border:1px solid #e8dfd4;border-radius:8px;}
+    .bid-scroll::-webkit-scrollbar{width:4px;}
+    .bid-scroll::-webkit-scrollbar-thumb{background:#d4cec2;border-radius:3px;}
+    .bid-row{display:grid;grid-template-columns:50px 70px 70px 70px 70px 80px 80px;gap:4px;align-items:center;padding:8px 8px;border-bottom:1px solid #f0ebe0;font-size:11px;background:white;cursor:pointer;}
+    .bid-row:last-child{border-bottom:none;}
+    .bid-row:hover{background:#fafaf8;}
+    .bid-row.header-row{background:#f5f1e8;position:sticky;top:0;font-weight:700;font-size:10px;color:#2f4a75;text-transform:uppercase;letter-spacing:.3px;border-bottom:1.5px solid #e0d9cc;cursor:default;}
+    .bid-row.has-bid{background:#fffdf0;}
+    .bid-hr-num{color:#aaa;font-size:10px;text-align:center;font-family:'Courier New',monospace;}
+    .bid-expand-icon{font-size:16px;color:#2f4a75;}
+    .bid-detail-row{display:none;background:#fafaf8;border-top:1px solid #e8dfd4;}
+    .bid-detail-row.open{display:block;}
+    .bid-detail-header{display:grid;grid-template-columns:40px 70px 1fr 1fr 64px 40px;background:#e8dfd4;padding:6px 8px;font-size:9px;font-weight:700;color:#2f4a75;border-bottom:1px solid #d4cec2;}
+    .bid-detail-item{display:grid;grid-template-columns:40px 70px 1fr 1fr 64px 40px;align-items:center;padding:6px 8px;border-bottom:1px solid #f0ebe0;font-size:11px;}
+    .bid-battery-row{display:grid;grid-template-columns:40px 1fr;align-items:center;padding:6px 8px;background:#e8f0fb;border-bottom:1px solid #b8d4f8;font-size:11px;}
+    .bid-remove-btn{background:#e74c3c;color:white;border:none;border-radius:4px;padding:2px 6px;font-size:10px;cursor:pointer;font-weight:600;}
+    .bid-remove-btn:hover{background:#c0392b;}
+    .bid-input{width:100%;padding:3px 6px;border:1.5px solid #d4cec2;border-radius:5px;background:#fafaf8;color:#333;font-size:11px;}
+    .bid-input:focus{outline:none;border-color:#2f4a75;background:white;}
+    .bid-input:disabled{background:#f3f3f3;color:#aaa;border-color:#eee;cursor:not-allowed;}
+    .bid-select{width:100%;padding:3px 4px;border:1.5px solid #d4cec2;border-radius:5px;background:#fafaf8;color:#333;font-size:11px;}
+    .bid-select:focus{outline:none;border-color:#2f4a75;}
+    .bid-select:disabled{background:#f3f3f3;color:#aaa;border-color:#eee;cursor:not-allowed;}
+    .bid-total{font-size:10px;color:#2f4a75;font-weight:600;text-align:right;}
+    .bid-footer{display:grid;grid-template-columns:50px 70px 70px 70px 70px 80px 80px;gap:4px;align-items:center;padding:8px 8px;background:#f0f7ff;border-top:2px solid #b8d4f8;font-size:11px;font-weight:700;color:#2f4a75;border-radius:0 0 8px 8px;}
+
+    /* Tx */
+    .tx-card{background:white;border-radius:10px;padding:12px 14px;box-shadow:0 2px 6px rgba(0,0,0,.06);border:1px solid #e8dfd4;}
+    .tx-card h3{font-size:12px;font-weight:700;color:#2f4a75;margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px;}
+    .tx-list{max-height:130px;overflow-y:auto;}
+    .tx-row{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid #f5f1e8;font-size:11px;}
+    .tx-row:last-child{border-bottom:none;}
+    .tx-buy{color:#27ae60;font-weight:700;flex-shrink:0;}
+    .tx-sell{color:#e74c3c;font-weight:700;flex-shrink:0;}
+    .tx-info{flex:1;color:#555;}
+    .tx-meta{color:#bbb;flex-shrink:0;}
+
+    /* Hour detail modal */
+    .modal-bd{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:300;display:none;align-items:center;justify-content:center;padding:16px;}
+    .modal-bd.open{display:flex;}
+    .modal{background:white;border-radius:14px;width:100%;max-width:750px;box-shadow:0 20px 60px rgba(0,0,0,.25);max-height:85vh;display:flex;flex-direction:column;}
+    .modal-hd{padding:13px 16px;border-bottom:1px solid #e0d9cc;display:flex;justify-content:space-between;align-items:center;border-radius:14px 14px 0 0;}
+    .modal-hd h2{font-size:14px;font-weight:700;color:#2f4a75;}
+    .modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:#999;padding:2px;}
+    .modal-body{padding:14px 16px;overflow-y:auto;flex:1;}
+
+    .toast{position:fixed;bottom:14px;right:14px;background:#2f4a75;color:white;padding:8px 13px;border-radius:8px;font-size:12px;font-weight:600;z-index:500;opacity:0;transform:translateY(6px);transition:all .22s;pointer-events:none;}
+    .toast.show{opacity:1;transform:translateY(0);}
+
+    ::-webkit-scrollbar{width:5px;height:5px;}
+    ::-webkit-scrollbar-thumb{background:#d4cec2;border-radius:3px;}
+  </style>
+</head>
+<body>
+
+    <header>
+        <div class="hl">
+            <button class="menu-btn" id="menuBtn">☰</button>
+            <span class="logo">Pavadinimas</span>
+            <span class="team-badge" id="teamBadge">Komanda</span>
+        </div>
+        <div class="hr-right">
+            <span class="bets-status-hdr bets-closed-hdr" id="betsHdr">Uždaryti</span>
+        </div>
+    </header>
+
+    <div class="sidebar" id="sidebar">
+        <div class="sb-head"><h2>Navigacija</h2></div>
+        <div class="sb-item" onclick="nav('/pages/review.html')">Atsiliepimai</div>
+        <div class="sb-item" onclick="nav('/pages/help.html')">Žinynas</div>
+        <div class="sb-item" onclick="nav('/pages/settings.html')">Parinktys</div>
+        <div class="sb-item" onclick="logout()">Palikti sesija</div>
+    </div>
+    <div class="overlay" id="overlay"></div>
+
+    <div class="round-nav" id="roundNav">
+        <span class="rnav-label">Diena:</span>
+    </div>
+
+    <main id="mainContent"></main>
+
+    <!-- Hour detail modal -->
+    <div class="modal-bd" id="hourModal">
+        <div class="modal">
+            <div class="modal-hd">
+                <h2 id="hourModalTitle">Valanda</h2>
+                <button class="modal-close" onclick="closeHourModal()">×</button>
+            </div>
+            <div class="modal-body" id="hourModalBody"></div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="../js/config.js"></script>
+    <script src="../js/api.js"></script>
+    <script>
+        const NUM_HOURS = 24;
+
+        let session = null, myTeam = null, viewRound = 1, editingSubmitted = false;
+        let hourSupplyChartInstance = null;
+
+        async function loadSession() {
+            const sid = sessionStorage.getItem(KEYS.SESSION_ID);
+            const uid = sessionStorage.getItem(KEYS.USER_ID);
+            if (!sid || !uid) { nav('/pages/join.html'); return; }
+
+            try {
+                session = await API.Sessions.get(sid);
+                if (!session.numRounds && session.duration_days) {
+                    session.numRounds = session.duration_days;
+                }
+                console.log('=== SESSION DATA ===');
+                console.log('Session rounds:', session.rounds);
+                console.log('Teams:', session.teams);
+
+                // Initialize market prices storage
+                if (!session.marketPrices) session.marketPrices = {};
+
+                // Map backend state
+                const latestRound = session.rounds && session.rounds.length ? session.rounds[session.rounds.length - 1] : null;
+                session.roundStarted = session.status === 'active' && !!latestRound;
+                session.betsOpen = latestRound ? (latestRound.status === 'bidding') : false;
+                session.currentRound = latestRound ? latestRound.round_number : 1;
+
+                // Get player state
+                const state = await API.Players.getState(uid);
+
+                const teamData = (session.teams || []).find(t => String(t.id) === String(uid));
+                console.log('My team data:', teamData);
+                console.log('Team bids:', teamData?.bids);
+                console.log('Team bidRows from backend:', teamData?.bidRows);
+
+                const storedInitialBattery = 20;
+                // Create myTeam object
+                myTeam = {
+                    id: uid,
+                    name: teamData ? teamData.name : sessionStorage.getItem(KEYS.TEAM_NAME),
+                    balance: state.total_profit,
+                    initialBalance: myTeam?.initialBalance || (session.initial_balance || 10000),
+                    initialBattery: parseFloat(storedInitialBattery),
+                    batteryStored: state.current_battery_mwh,
+                    batteryCapacity: session.battery_max_mwh || 100,
+                    bids: [],
+                    bidRows: {},
+                    roundHistory: []
+                };
+                console.log('myTeam.batteryStored:', myTeam.batteryStored);
+
+                if (state.round_history && Array.isArray(state.round_history)) {
+                    myTeam.roundHistory = state.round_history;
+                } else {
+                    myTeam.roundHistory = [];
+                }
+
+                // Use bidRows directly if available
+                if (teamData && teamData.bidRows) {
+                    console.log('Using bidRows directly from backend');
+                    myTeam.bidRows = JSON.parse(JSON.stringify(teamData.bidRows));
+
+                    Object.keys(myTeam.bidRows).forEach(roundNum => {
+                        if (!myTeam.bids.some(b => b.round === parseInt(roundNum))) {
+                            myTeam.bids.push({ round: parseInt(roundNum), submitted: true });
+                        }
+                    });
+                    console.log('Loaded bidRows:', myTeam.bidRows);
+                }
+                // Fallback Build bidRows from bids if bidRows not available
+                else if (teamData && teamData.bids && teamData.bids.length > 0) {
+                    console.log('Falling back to building bidRows from bids');
+                    teamData.bids.forEach(b => {
+                        const rNum = b.round;
+                        if (!myTeam.bidRows[rNum]) {
+                            myTeam.bidRows[rNum] = Array(24).fill(null).map(() => []);
+                        }
+                        myTeam.bidRows[rNum][b.hour].push({
+                            price: b.price,
+                            mw: b.volume_mwh,
+                            type: b.bid_type ? 'buy' : 'sell'
+                        });
+                        if (!myTeam.bids.some(x => x.round === rNum)) {
+                            myTeam.bids.push({ round: rNum, submitted: true });
+                        }
+                    });
+                    console.log('Built bidRows from bids:', myTeam.bidRows);
+                } else {
+                    console.log('No bids found in backend response');
+                }
+
+                // Load market prices for all rounds
+                console.log('Loading market prices for rounds:', session.rounds);
+                for (const rObj of (session.rounds || [])) {
+                    try {
+                        let prices = null;
+                        console.log(`Processing round ${rObj.round_number} with status: ${rObj.status}`);
+
+                        if (rObj.status === 'calculated') {
+                            const res = await API.Admin.getResults(sid, rObj.id);
+                            console.log(`Results for round ${rObj.round_number}:`, res);
+                            if (res && res.market_clearing && Array.isArray(res.market_clearing)) {
+                                const priceMap = new Array(24).fill(null);
+                                res.market_clearing.forEach(mc => {
+                                    if (mc.hour !== undefined && mc.clearing_price !== undefined) {
+                                        priceMap[mc.hour] = mc.clearing_price;
+                                    }
+                                });
+                                const defaultPrice = session.market_price || session.marketPrice || 70;
+                                for (let i = 0; i < 24; i++) {
+                                    if (priceMap[i] === null) priceMap[i] = defaultPrice;
+                                }
+                                prices = priceMap;
+                                console.log(`Loaded REAL prices for round ${rObj.round_number}:`, prices.slice(0, 5));
+                            }
+                        }
+
+                        if (!prices && (rObj.status === 'bidding' || rObj.status === 'pending')) {
+                            try {
+                                const res = await API.Sessions.getForecast(sid, rObj.id);
+                                console.log(`Forecast for round ${rObj.round_number}:`, res);
+                                if (res && res.forecast && Array.isArray(res.forecast) && res.forecast.length > 0) {
+                                    prices = res.forecast.map(f => f.predicted_price || f.price || session.market_price || 70);
+                                    console.log(`Loaded FORECAST prices for round ${rObj.round_number}:`, prices.slice(0, 5));
+                                } else if (res && res.prices && Array.isArray(res.prices)) {
+                                    prices = res.prices;
+                                    console.log(`Loaded prices from alternative format for round ${rObj.round_number}`);
+                                }
+                            } catch (forecastErr) {
+                                console.warn(`Forecast API failed for round ${rObj.round_number}:`, forecastErr);
+                            }
+                        }
+
+                        if (!prices || prices.length !== 24) {
+                            const defaultPrice = session.market_price || session.marketPrice || 70;
+                            prices = Array(24).fill(defaultPrice);
+                            console.log(`Using DEFAULT prices for round ${rObj.round_number}: all ${defaultPrice}`);
+                        }
+
+                        prices = prices.map(p => (typeof p === 'number' && !isNaN(p)) ? p : (session.market_price || 70));
+                        session.marketPrices[rObj.round_number] = prices;
+
+                    } catch (err) {
+                        console.error(`Failed to load prices for round ${rObj.round_number}:`, err);
+                        const defaultPrice = session.market_price || session.marketPrice || 70;
+                        session.marketPrices[rObj.round_number] = Array(24).fill(defaultPrice);
+                    }
+                }
+
+                // Ensure current round has prices
+                if (latestRound && (!session.marketPrices[latestRound.round_number] ||
+                    session.marketPrices[latestRound.round_number].every(p => p === (session.market_price || 70)))) {
+                    try {
+                        const res = await API.Sessions.getForecast(sid, latestRound.id);
+                        if (res && res.forecast && Array.isArray(res.forecast)) {
+                            const prices = res.forecast.map(f => f.predicted_price || f.price || session.market_price || 70);
+                            session.marketPrices[latestRound.round_number] = prices;
+                            console.log(`Loaded current round ${latestRound.round_number} forecast prices`);
+                        }
+                    } catch (err) {
+                        console.warn('Failed to load current round forecast:', err);
+                    }
+                }
+
+                console.log('Final market prices loaded:', session.marketPrices);
+
+            } catch (e) {
+                console.error('Failed to load session/state:', e);
+                toast('Klaida užkraunant duomenis');
+            }
+        }
+        /*
+        function getRoundProfit(round) {
+            if (myTeam.roundHistory) {
+                const rhMatch = myTeam.roundHistory.find(r => r.round === round);
+                if (rhMatch && rhMatch.profit !== undefined) {
+                    return rhMatch.profit;
+                }
+            }
+            console.error(`No profit data available for round ${round} from backend`);
+            return null;
+        }
+        */
+        function calculateHourlyProfitFromBids(round, hour, bids, marketPrice) {
+            let hourProfit = 0;
+            let hourVolume = 0;
+
+            for (const bid of bids) {
+                if (bid.type === 'buy') {
+                    hourProfit -= bid.mw * bid.price;
+                    hourVolume += bid.mw;
+                } else {
+                    hourProfit += bid.mw * bid.price;
+                    hourVolume -= bid.mw;
+                }
+            }
+
+            // Add market settlement for net position
+            hourProfit += hourVolume * marketPrice;
+            
+            return hourProfit;
+        }
+
+        function calculatePenalty(round, hourlyNetPositions, marketPrices) {
+            // Get penalty parameters from session
+            const penaltyPrice = session.penalty_price || 0;
+            const penaltyK = session.penalty_k || 0;
+            const penaltyB = session.penalty_b || 0;
+
+            console.log(`=== PENALTY CALCULATION FOR ROUND ${round} ===`);
+            console.log(`Penalty params: price=${penaltyPrice}, k=${penaltyK}, b=${penaltyB}`);
+            console.log(`Hourly net positions:`, hourlyNetPositions);
+
+            if (penaltyPrice === 0 && penaltyK === 0 && penaltyB === 0) {
+                console.log('No penalty parameters set, returning 0');
+                return 0;
+            }
+
+            let totalPenalty = 0;
+            const batteryCapacity = myTeam.batteryCapacity || 100;
+            let currentBattery = getStartingBatteryForRound(round);
+
+            console.log(`Battery capacity: ${batteryCapacity}`);
+            console.log(`Starting battery for round ${round}: ${currentBattery}`);
+
+            for (let hour = 0; hour < 24; hour++) {
+                const netMW = hourlyNetPositions[hour];
+                let batteryAfter = currentBattery + netMW;
+                let unfilledVolume = 0;
+
+                //console.log(`\nHour ${hour}:`);
+                //console.log(`  Battery before: ${currentBattery}`);
+                //console.log(`  Net MW: ${netMW}`);
+               // console.log(`  Battery would become: ${batteryAfter}`);
+
+               /*
+                if (batteryAfter < 0) {
+                    unfilledVolume = -batteryAfter;
+                    batteryAfter = 0;
+                    console.log(`  Below 0! Unfilled volume: ${unfilledVolume}`);
+                } else if (batteryAfter > batteryCapacity) {
+                    unfilledVolume = batteryAfter - batteryCapacity;
+                    batteryAfter = batteryCapacity;
+                    console.log(`  Above capacity! Unfilled volume: ${unfilledVolume}`);
+                } else {
+                    console.log(`  Within bounds (0-${batteryCapacity})`);
+                }
+                */
+               /*
+                if (unfilledVolume > 0) {
+                    const penaltyRate = penaltyPrice + (penaltyK * marketPrices[hour] + penaltyB);
+                    const hourPenalty = unfilledVolume * penaltyRate;
+                    totalPenalty += hourPenalty;
+                    console.log(`  Penalty this hour: ${unfilledVolume} × ${penaltyRate} = ${hourPenalty}`);
+                    console.log(`  Total penalty so far: ${totalPenalty}`);
+                }
+                */
+                currentBattery = batteryAfter;
+                //console.log(`  Battery after hour ${hour}: ${currentBattery}`);
+            }
+
+            console.log(`\n=== TOTAL PENALTY FOR ROUND ${round}: ${totalPenalty} ===`);
+            return totalPenalty;
+        }
+
+        function getStartingBatteryForRound(round) {
+            if (round === 1) {
+                return myTeam.initialBattery || 20;
+            }
+
+            let battery = myTeam.initialBattery || 20;
+            const batteryCapacity = myTeam.batteryCapacity || 100;
+
+            for (let r = 1; r < round; r++) {
+                const bids = (myTeam.bidRows || {})[r] || [];
+                for (let hour = 0; hour < 24; hour++) {
+                    const hourBids = bids[hour] || [];
+                    let netMW = 0;
+                    for (const bid of hourBids) {
+                        if (bid.type === 'buy') netMW += bid.mw;
+                        else if (bid.type === 'sell') netMW -= bid.mw;
+                    }
+                    battery += netMW;
+                    battery = Math.min(Math.max(battery, 0), batteryCapacity);
+                }
+            }
+
+            console.log(`Starting battery for round ${round}: ${battery}`);
+            return battery;
+        }
+
+
+        function calculateRoundProfitFrontend(round) {
+            const bids = (myTeam.bidRows || {})[round] || [];
+            const marketPrices = session.marketPrices[round] || Array(24).fill(70);
+
+            let totalProfit = 0;
+            const hourlyNetPositions = [];
+
+            for (let hour = 0; hour < 24; hour++) {
+                const hourBids = bids[hour] || [];
+                let netMW = 0;
+                let hourProfit = 0;
+                const clearingPrice = marketPrices[hour];
+
+                for (const bid of hourBids) {
+                    if (bid.type === 'buy') {
+                        hourProfit -= bid.mw * clearingPrice;
+                        netMW += bid.mw;
+                        console.log(`Hour ${hour}: BUY ${bid.mw}MW executed at ${clearingPrice} -> profit: -${bid.mw * clearingPrice}, netMW: ${netMW}`);
+                    } else {
+                        hourProfit += bid.mw * clearingPrice;
+                        netMW -= bid.mw;
+                        console.log(`Hour ${hour}: SELL ${bid.mw}MW executed at ${clearingPrice} -> profit: +${bid.mw * clearingPrice}, netMW: ${netMW}`);
+                    }
+                }
+                totalProfit += hourProfit;
+                hourlyNetPositions.push(netMW);
+            }
+
+            const penalty = calculatePenalty(round, hourlyNetPositions, marketPrices);
+            totalProfit -= penalty;
+
+            return Math.round(totalProfit);
+        }
+        
+        function getRoundProfit(round) {
+            // Try backend first
+            if (myTeam.roundHistory) {
+                const rhMatch = myTeam.roundHistory.find(r => r.round === round);
+                if (rhMatch && rhMatch.profit !== undefined && rhMatch.profit !== null) {
+                    return rhMatch.profit;
+                }
+            }
+
+            // Fallback to frontend calculation
+            console.warn(`Using frontend calculation for round ${round} profit`);
+            return calculateRoundProfitFrontend(round);
+        }
+        
+        function getBalanceBeforeDay(round) {
+            if (round === 1) {
+                return myTeam.initialBalance || 0;
+            }
+
+            let balance = myTeam.initialBalance || 0;
+            for (let r = 1; r < round; r++) {
+                const roundProfit = getRoundProfit(r);
+                if (roundProfit !== null && roundProfit !== undefined) {
+                    balance += roundProfit;
+                }
+            }
+            return balance;
+        }
+
+        function getBalanceAfterDay(round) {
+            const beforeBalance = getBalanceBeforeDay(round);
+            const roundProfit = getRoundProfit(round);
+            if (roundProfit === null || roundProfit === undefined) {
+                return beforeBalance;
+            }
+            return beforeBalance + roundProfit;
+        }
+        async function getMarketPricesForRound(round) {
+            if (!session.marketPrices) session.marketPrices = {};
+
+            if (session.marketPrices[round] && session.marketPrices[round].some(p => p !== (session.market_price || 70))) {
+                return session.marketPrices[round];
+            }
+
+            const roundObj = (session.rounds || []).find(r => r.round_number === round);
+            if (!roundObj || !roundObj.id) {
+                const defaultPrice = session.market_price || session.marketPrice || 70;
+                return Array(24).fill(defaultPrice);
+            }
+
+            let prices = null;
+            const defaultPrice = session.market_price || session.marketPrice || 70;
+
+            try {
+                if (roundObj.status === 'calculated') {
+                    const res = await API.Admin.getResults(session.id, roundObj.id);
+                    if (res && res.market_clearing && Array.isArray(res.market_clearing)) {
+                        prices = new Array(24);
+                        res.market_clearing.forEach(mc => {
+                            if (mc.hour !== undefined && mc.clearing_price !== undefined) {
+                                prices[mc.hour] = mc.clearing_price;
+                            }
+                        });
+                        for (let i = 0; i < 24; i++) {
+                            if (prices[i] === undefined || prices[i] === null) {
+                                prices[i] = defaultPrice;
+                            }
+                        }
+                    }
+                } else if (roundObj.status === 'bidding') {
+                    const res = await API.Sessions.getForecast(session.id, roundObj.id);
+                    if (res && res.forecast && Array.isArray(res.forecast)) {
+                        prices = res.forecast.map(f => f.predicted_price || f.price || defaultPrice);
+                    }
+                }
+            } catch (e) {
+                console.warn(`Failed to get prices for round ${round}:`, e);
+            }
+
+            if (!prices || prices.length !== 24) {
+                prices = Array(24).fill(defaultPrice);
+            }
+
+            session.marketPrices[round] = prices;
+            return prices;
+        }
+        // ══════════════════════════════════════════════
+        // CHART
+        // ══════════════════════════════════════════════
+        let chartInstance = null;
+
+        function buildChartData(round) {
+            const prices = session.marketPrices[round] || Array(24).fill(session.marketPrice || 70);
+            const labels = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0') + ':00');
+            //const prices = session.marketPrices[round] || Array(NUM_HOURS).fill(session.marketPrice || 70);
+            //const labels = Array.from({ length: NUM_HOURS }, (_, i) => String(i).padStart(2, '0') + ':00');
+
+            const isSubmitted = (myTeam.bids || []).some(b => b.round === round && b.submitted);
+            const savedRows = (myTeam.bidRows || {})[round] || [];
+            const allBids = [];
+            savedRows.forEach((hourBids, h) => {
+                if (hourBids && hourBids.length) {
+                    hourBids.forEach(bid => {
+                        if (bid && bid.price) {
+                            allBids.push({ hour: h, price: bid.price, mw: bid.mw, type: bid.type, submitted: isSubmitted });
+                        }
+                    });
+                }
+            });
+            // Draft bids
+            const draftBids = [];
+            const isEditingNow = round === session.currentRound && editingSubmitted;
+            const isNewDraft = round === session.currentRound && !isSubmitted;
+            if (isEditingNow || isNewDraft) {
+                for (let h = 0; h < NUM_HOURS; h++) {
+                    let bidIdx = 0;
+                    while (true) {
+                        const p = document.getElementById('price_' + h + '_' + bidIdx);
+                        if (!p) break;
+                        const m = document.getElementById('mw_' + h + '_' + bidIdx);
+                        const t = document.getElementById('type_' + h + '_' + bidIdx);
+                        const price = +p.value || 0;
+                        const mw = +m.value || 0;
+                        if (price && mw) {
+                            draftBids.push({ hour: h, price, mw, type: t ? t.value : 'buy' });
+                        }
+                        bidIdx++;
+                    }
+                }
+            }
+
+            return { labels, prices, allBids, draftBids };
+        }
+
+        function renderChart(round) {
+            const ctx = document.getElementById('priceChart');
+            if (!ctx) return;
+            if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
+
+            const { labels, prices, allBids, draftBids } = buildChartData(round);
+
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: 'Rinkos kaina (€/MWh)',
+                            data: prices,
+                            backgroundColor: 'rgba(47,74,117,.4)',
+                            borderColor: '#2f4a75',
+                            borderWidth: 1,
+                            borderRadius: 3,
+                            type: 'bar',
+                            order: 5
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    onClick: (evt, elements, chart) => {
+                        const pts = chart.getElementsAtEventForMode(evt, 'index', { intersect: false }, false);
+                        if (pts.length) openHourModal(round, pts[0].index);
+                    },
+                    plugins: {
+                        legend: { display: true, position: 'top', labels: { font: { size: 10 }, boxWidth: 12, padding: 8 } },
+                        tooltip: {
+                            callbacks: {
+                                title: items => labels[items[0].dataIndex] + ' — Diena ' + round,
+                                afterBody: items => {
+                                    const h = items[0].dataIndex;
+                                    const hourBids = ((myTeam.bidRows || {})[round] || [])[h];
+                                    if (hourBids && hourBids.length) {
+                                        return hourBids.map((bid, idx) =>
+                                            `#${idx + 1}: ${bid.price} €/MWh · ${bid.mw} MW (${bid.type === 'buy' ? 'pirkimas' : 'pardavimas'})`
+                                        );
+                                    }
+                                    return [];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: { beginAtZero: false, min: Math.round(Math.min(...prices) - 5), ticks: { font: { size: 10 }, callback: v => v + ' €' }, grid: { color: '#f0ebe0' } },
+                        x: { ticks: { font: { size: 9 }, maxRotation: 45 }, grid: { display: false } }
+                    },
+                    animation: { duration: 300 }
+                },
+                plugins: [{
+                    id: 'multiBidDots',
+                    afterDatasetsDraw(chart) {
+                        const { ctx, scales } = chart;
+
+                        // Draw submitted bids (filled dots)
+                        allBids.forEach(bid => {
+                            const x = scales.x.getPixelForValue(bid.hour);
+                            const y = scales.y.getPixelForValue(bid.price);
+                            if (x && y && x >= chart.chartArea.left && x <= chart.chartArea.right &&
+                                y >= chart.chartArea.top && y <= chart.chartArea.bottom) {
+                                ctx.save();
+                                ctx.beginPath();
+                                ctx.arc(x, y, 6, 0, 2 * Math.PI);
+                                ctx.fillStyle = bid.type === 'buy' ? '#27ae60' : '#e74c3c';
+                                ctx.fill();
+                                ctx.strokeStyle = 'white';
+                                ctx.lineWidth = 1.5;
+                                ctx.stroke();
+                                ctx.fillStyle = 'white';
+                                ctx.font = 'bold 8px sans-serif';
+                                ctx.textAlign = 'center';
+                                ctx.textBaseline = 'middle';
+                                ctx.fillText(bid.mw, x, y);
+                                ctx.restore();
+                            }
+                        });
+
+                        // Draw draft bids (dashed outline)
+                        draftBids.forEach(bid => {
+                            const x = scales.x.getPixelForValue(bid.hour);
+                            const y = scales.y.getPixelForValue(bid.price);
+                            if (x && y && x >= chart.chartArea.left && x <= chart.chartArea.right &&
+                                y >= chart.chartArea.top && y <= chart.chartArea.bottom) {
+                                ctx.save();
+                                ctx.beginPath();
+                                ctx.arc(x, y, 6, 0, 2 * Math.PI);
+                                ctx.fillStyle = bid.type === 'buy' ? 'rgba(39,174,96,0.3)' : 'rgba(231,76,60,0.3)';
+                                ctx.fill();
+                                ctx.strokeStyle = bid.type === 'buy' ? '#27ae60' : '#e74c3c';
+                                ctx.lineWidth = 2;
+                                ctx.setLineDash([3, 3]);
+                                ctx.stroke();
+                                ctx.setLineDash([]);
+                                ctx.fillStyle = '#333';
+                                ctx.font = 'bold 7px sans-serif';
+                                ctx.textAlign = 'center';
+                                ctx.textBaseline = 'middle';
+                                ctx.fillText(bid.mw, x, y);
+                                ctx.restore();
+                            }
+                        });
+                    }
+                }]
+            });
+        }
+
+        function renderRound() {
+            const cr = session.current_round || 1;
+            const isReadOnly = viewRound < cr;
+            const isFuture = viewRound > cr;
+
+            // Use session.rounds if it exists
+            const backendRound = (session.rounds || []).find(h => h.round_number === viewRound);
+            const mp = backendRound ? (backendRound.clearing_price || 0) : (session.market_price || 0);
+            const demand = backendRound ? (backendRound.total_volume_cleared || 0) : (session.demand || 0);
+            const weather = session.weather || 'Giedra';
+
+            const savedRows = (myTeam.bidRows || {})[viewRound] || Array(NUM_HOURS).fill(null).map(() => []);
+            const isSubmitted = (myTeam.bids || []).some(b => b.round === viewRound && b.submitted);
+            const canEdit = isSubmitted && !isReadOnly && session.roundStarted;
+            const isEditing = editingSubmitted && canEdit;
+            const disabled = isReadOnly || isFuture || (isSubmitted && !isEditing);
+
+            const betsHdr = document.getElementById('betsHdr');
+            if (session.betsOpen && !isReadOnly) {
+                betsHdr.className = 'bets-status-hdr bets-open-hdr';
+                betsHdr.textContent = 'Galima statyti';
+            } else {
+                betsHdr.className = 'bets-status-hdr bets-closed-hdr';
+                betsHdr.textContent = 'Negalima statyti';
+            }
+
+            const acc = getAccumulation(viewRound);
+
+            let roundProfit = 0;
+            if (isReadOnly) {
+                const myTxs = (session.transactions || []).filter(tx => tx.round === viewRound && (tx.teamName === myTeam.name || tx.id === myTeam.id));
+                if (myTxs.length > 0) {
+                    let buyCost = 0, sellRev = 0, netBuy = 0, netSell = 0;
+                    myTxs.forEach(tx => {
+                        if (tx.type === 'buy') { buyCost += tx.mw * tx.price; netBuy += tx.mw; }
+                        else { sellRev += tx.mw * tx.price; netSell += tx.mw; }
+                    });
+                    const net = netBuy - netSell;
+                    roundProfit = Math.round(sellRev - buyCost + net * (session.market_price || 70));
+                }
+            }
+
+            const roundResult = isReadOnly ? { profit: roundProfit } : null;
+            let currentBattery;
+            if (viewRound === 1) {
+                currentBattery = myTeam.batteryStored || 0;
+            } else {
+                const prevRound = viewRound - 1;
+                const prevRoundBids = (myTeam.bidRows || {})[prevRound] || [];
+
+                // Calculate the net effect of previous day's bids to find ending battery
+                let prevBattery = myTeam.batteryStored || 0;
+                const batteryCapacity = myTeam.batteryCapacity || 100;
+
+                for (let i = 0; i < prevRoundBids.length; i++) {
+                    const hourBids = prevRoundBids[i];
+                    let netMW = 0;
+                    if (hourBids && hourBids.length) {
+                        for (const bid of hourBids) {
+                            if (bid && bid.price) {
+                                if (bid.type === 'buy') netMW += bid.mw;
+                                else if (bid.type === 'sell') netMW -= bid.mw;
+                            }
+                        }
+                    }
+                    prevBattery += netMW;
+                    prevBattery = Math.min(Math.max(prevBattery, 0), batteryCapacity);
+                }
+
+                currentBattery = prevBattery;
+            }
+
+            const batteryCapacity = myTeam.batteryCapacity || 100;
+            const batteryHistory = [currentBattery];
+
+            for (let i = 0; i < savedRows.length; i++) {
+                const hourBids = savedRows[i];
+                let netMW = 0;
+                if (hourBids && hourBids.length) {
+                    for (const bid of hourBids) {
+                        if (bid && bid.price) {
+                            if (bid.type === 'buy') netMW += bid.mw;
+                            else if (bid.type === 'sell') netMW -= bid.mw;
+                        }
+                    }
+                }
+                currentBattery += netMW;
+                currentBattery = Math.min(Math.max(currentBattery, 0), batteryCapacity);
+                batteryHistory.push(currentBattery);
+            }
+
+            document.getElementById('mainContent').innerHTML = `
+            <div class="readonly-banner ${isReadOnly ? '' : 'hidden'}">
+              Diena ${viewRound} baigta — tik peržiūra.
+              <button class="btn btn-sec" style="padding:2px 8px;font-size:11px;margin-left:6px;" onclick="switchRound(${cr})">→ D${cr}</button>
+            </div>
+
+            <div class="chart-card">
+              <div class="chart-card-title">
+                <h3>Rinkos kainos — Diena ${viewRound}</h3>
+                <span>Spustelėkite ant valandos norėdami matyti išsamią informaciją</span>
+              </div>
+              <div class="chart-wrap"><canvas id="priceChart"></canvas></div>
+              <div class="chart-note">Žalios/raudonos apskritimai = jūsų pasiūlymai · Punktyrinės = juodraštis</div>
+            </div>
+
+            <div class="bid-card">
+              <div class="bid-card-header">
+                <h3>Pasiūlymai — Diena ${viewRound}</h3>
+                <div class="bid-actions">
+                  ${isSubmitted && !isEditing ? `<span class="bid-submitted-pill">Pateikta</span>
+                    ${canEdit ? `<button class="btn btn-warn-sm" onclick="editBids()">Redaguoti</button>` : ''}` : ''}
+                  ${isEditing ? '<span class="bid-draft-pill">Redaguojama...</span>' : ''}
+                  ${(!disabled || isEditing) && !isReadOnly && !isFuture ? `
+                    <button class="btn btn-sec" onclick="clearBids()">Išvalyti</button>
+                    <button class="btn btn-primary" onclick="submitBids()" ${session.betsOpen ? '' : 'disabled'}>
+                      ${isEditing ? 'Pateikti iš naujo' : (session.betsOpen ? 'Pateikti' : 'Uždaryti')}
+                    </button>` : ''}
+                </div>
+              </div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;padding:0 4px;">
+                <span style="font-size:10px;background:#fef5e8;color:#e67e22;padding:2px 7px;border-radius:12px;">Pradinė: ${batteryHistory[0].toFixed(0)} MWh</span>
+                <span style="font-size:10px;background:#e8f0fb;color:#2f4a75;padding:2px 7px;border-radius:12px;">Talpa: ${batteryCapacity} MWh</span>
+              </div>
+              <div class="bid-scroll">
+                <div class="bid-row header-row">
+                  <span></span><span>Val.</span><span>Net MW</span><span>Iš viso MW</span><span>Statymų #</span><span>Talpa Prieš</span><span>Po</span>
+                </div>
+                ${savedRows.map((hourBids, hour) => {
+                const netMW = hourBids.reduce((sum, b) => sum + (b.type === 'buy' ? b.mw : -b.mw), 0);
+                const totalMW = hourBids.reduce((sum, b) => sum + b.mw, 0);
+                const bidCount = hourBids.length;
+                const batteryBefore = batteryHistory[hour];
+                const batteryAfter = batteryHistory[hour + 1];
+                const netColor = netMW > 0 ? '#27ae60' : (netMW < 0 ? '#e74c3c' : '#888');
+                const netPrefix = netMW > 0 ? '+' : '';
+                const hourId = `hour_${viewRound}_${hour}`;
+
+                return `
+                    <div style="border-bottom:1px solid #f0ebe0;">
+                      <div class="bid-row ${hourBids.length ? 'has-bid' : ''}" onclick="toggleHourBids('${hourId}')">
+                        <span class="bid-expand-icon" id="${hourId}_icon">▶</span>
+                        <span style="font-weight:600;color:#2f4a75;">${String(hour).padStart(2, '0')}:00</span>
+                        <span style="color:${netColor};font-weight:600;">${netPrefix}${netMW} MW</span>
+                        <span style="color:#555;">${totalMW} MW</span>
+                        <span style="color:#f39c12;">${bidCount}</span>
+                        <span style="color:#888;font-weight:600;">${batteryBefore.toFixed(0)}</span>
+                        <span style="color:#f39c12;font-weight:600;">${batteryAfter.toFixed(0)}</span>
+                      </div>
+                      <div id="${hourId}" class="bid-detail-row">
+                        <div class="bid-detail-header">
+                          <span></span><span>#</span><span>Kaina €/MWh</span><span>Galia MW</span><span>Tipas</span><span></span>
+                        </div>
+                        ${hourBids.map((bid, bidIdx) => `
+                          <div class="bid-detail-item" id="bid_${hour}_${bidIdx}">
+                            <span style="color:#aaa;">↳</span>
+                            <span style="color:#888;">#${bidIdx + 1}</span>
+                            <input class="bid-input" type="number" id="price_${hour}_${bidIdx}" value="${bid.price || ''}" min="0" step="0.01" ${disabled ? 'disabled' : ''} oninput="onBidInput(${hour})">
+                            <input class="bid-input" type="number" id="mw_${hour}_${bidIdx}" value="${bid.mw || ''}" min="0" step="1" ${disabled ? 'disabled' : ''} oninput="onBidInput(${hour})">
+                            <select class="bid-select" id="type_${hour}_${bidIdx}" ${disabled ? 'disabled' : ''} onchange="onBidInput(${hour})">
+                              <option value="buy" ${bid.type === 'buy' ? 'selected' : ''}>Pirkti</option>
+                              <option value="sell" ${bid.type === 'sell' ? 'selected' : ''}>Parduoti</option>
+                            </select>
+                            ${!disabled ? `<button class="bid-remove-btn" onclick="removeBidFromHour(${hour}, ${bidIdx})">×</button>` : '<span></span>'}
+                          </div>
+                        `).join('')}
+                        ${!disabled && hourBids.length < 3 ? `<div style="padding:8px;text-align:center;">
+                          <button class="btn btn-sec" style="font-size:11px;padding:4px 12px;" onclick="addBidToHour(${hour})">+ Pridėti pasiūlymą</button>
+                        </div>` : ''}
+                      </div>
+                    </div>
+                  `;
+            }).join('')}
+              </div>
+              <div class="bid-footer">
+                <span></span><span>IŠ VISO</span>
+                <span id="totalNetMW">—</span>
+                <span id="totalMW">—</span>
+                <span id="totalBids">—</span>
+                <span>${(myTeam.batteryStored || 0).toFixed(0)}</span>
+                <span id="finalBattery" style="color:#f39c12;">—</span>
+              </div>
+            </div>
+
+            <!-- STATUS -->
+            <div class="status-bar">
+              <div class="stat-chip">
+                <span class="v">D${viewRound}${isReadOnly ? ' 🔒' : ''}</span>
+                <span class="l">Diena</span>
+              </div>
+              <div class="stat-sep"></div>
+              <div class="stat-chip">
+                <span class="v">${mp}<small style="font-size:9px;"> €/MWh</small></span>
+                <span class="l">Vid. kaina</span>
+              </div>
+              <div class="stat-sep"></div>
+              <div class="stat-chip">
+                <span class="v">${demand}</span>
+                <span class="l">Paklausa MW</span>
+              </div>
+              <div class="stat-sep"></div>
+              <div class="stat-chip">
+                <span class="v">${weather}</span>
+                <span class="l">Oras</span>
+              </div>
+              <div class="stat-sep"></div>
+              <div class="stat-chip">
+                <span class="v" style="color:#27ae60;">€${(myTeam.balance || 0).toLocaleString()}</span>
+                <span class="l">Balansas</span>
+              </div>
+            </div>
+
+            <!-- ENERGY -->
+            <div class="energy-card">
+              <h3>Energijos portfelis (iki D${viewRound})</h3>
+              <div class="energy-grid">
+                <div class="ebox highlight"><div class="v">${acc.totalBought}<small style="font-size:9px;"> MWh</small></div><div class="l">Pirkta</div></div>
+                <div class="ebox"><div class="v">${acc.totalSold}<small style="font-size:9px;"> MWh</small></div><div class="l">Parduota</div></div>
+                <div class="ebox"><div class="v">${acc.net}<small style="font-size:9px;"> MWh</small></div><div class="l">Grynasis</div></div>
+                <div class="ebox highlight"><div class="v" style="color:${acc.pnl >= 0 ? '#27ae60' : '#e74c3c'}">${acc.pnl >= 0 ? '+' : ''}€${Math.abs(acc.pnl).toLocaleString()}</div><div class="l">P&amp;L</div></div>
+              </div>
+            </div>
+          `;
+
+            document.querySelectorAll('.rbtn').forEach(b => b.classList.remove('viewing'));
+            const rb = document.getElementById('rbtn_' + viewRound);
+            if (rb) rb.classList.add('viewing');
+
+            updateTotals();
+            renderChart(viewRound);
+        }
+
+        // ══════════════════════════════════════════════
+        // SUPPLY CHART FUNCTIONS
+        // ══════════════════════════════════════════════
+        function generateSupplyStackForHour(round, hour, clearingPrice) {
+            let seed = round * 31 + hour * 7;
+            const rng = () => {
+                seed = (seed * 16807) % 2147483647;
+                return (seed - 1) / 2147483646;
+            };
+
+            const groups = [
+                { name: 'Vėjas', color: '#4A90E2', base: 200, priceRange: { min: -5, max: 15 } }, 
+                { name: 'Saulė', color: '#F5A623', base: 150, priceRange: { min: 0, max: 25 } },  
+                { name: 'Vanduo', color: '#2ECC71', base: 120, priceRange: { min: 20, max: 55 } },
+                { name: 'Dujos', color: '#7B8D8E', base: 175, priceRange: { min: 45, max: 85 } },
+                { name: 'Kita', color: '#9B59B6', base: 165, priceRange: { min: 60, max: 120 } }
+            ];
+
+            const dayMults = [
+                [0.8, 0.9, 1.0, 1.1, 1.2],
+                [0.7, 1.0, 1.1, 0.9, 1.3],
+                [1.2, 0.8, 1.1, 0.9, 1.0],
+                [1.1, 1.2, 0.7, 1.0, 0.9],
+                [1.0, 1.1, 0.9, 1.2, 0.8]
+            ];
+            const mult = dayMults[(round - 1) % dayMults.length];
+
+            const items = [];
+
+            groups.forEach((g, gi) => {
+                for (let i = 0; i < 5; i++) {
+                    const hourFactor = 0.6 + (hour / 24) * 0.8;
+                    const value = Math.round(g.base * mult[gi] * hourFactor * (0.7 + rng() * 0.6));
+                    const finalValue = Math.max(15, Math.min(300, value));
+
+                    // Allow negative prices for wind and solar
+                    let price = g.priceRange.min + rng() * (g.priceRange.max - g.priceRange.min);
+                    price = Math.round(price * 10) / 10;
+
+                    items.push({
+                        label: `${g.name} ${i + 1}`,
+                        value: finalValue,
+                        color: g.color,
+                        price: price
+                    });
+                }
+            });
+
+            // Sort by price ascending (supply curve)
+            items.sort((a, b) => a.price - b.price);
+
+            // Ensure non-uniform distribution - add some randomness to create realistic spread
+            for (let i = 0; i < items.length; i++) {
+                // Add extra randomness to create realistic price gaps
+                if (i > 0 && i < items.length - 1) {
+                    const gap = (items[i + 1].price - items[i - 1].price) * (0.3 + rng() * 0.5);
+                    items[i].price = items[i - 1].price + Math.max(1, gap);
+                }
+            }
+
+            // Ensure the clearing price is within range and realistic
+            const minPrice = Math.min(...items.map(i => i.price));
+            const maxPrice = Math.max(...items.map(i => i.price));
+
+            if (clearingPrice < minPrice) {
+                // Shift prices down
+                const shift = minPrice - clearingPrice + 5;
+                items.forEach(i => i.price -= shift);
+            } else if (clearingPrice > maxPrice) {
+                // Shift prices up
+                const shift = clearingPrice - maxPrice + 5;
+                items.forEach(i => i.price += shift);
+            }
+
+            // Re-sort after adjustments
+            items.sort((a, b) => a.price - b.price);
+
+            return {
+                labels: items.map(i => i.label),
+                values: items.map(i => i.value),
+                colors: items.map(i => i.color),
+                prices: items.map(i => i.price)
+            };
+        }
+        function generateDemandCurve(maxQuantity, basePrice, round, hour) {
+            const points = [];
+            const numPoints = 15;
+            const clearingQuantity = maxQuantity * 0.5;
+            const startPrice = basePrice * 2.5;
+            const endPrice = basePrice * 0.3;
+
+            for (let i = 0; i <= numPoints; i++) {
+                const t = i / numPoints;
+                const price = startPrice * Math.pow(endPrice / startPrice, Math.pow(t, 1.2));
+                const quantity = maxQuantity * Math.pow(t, 0.7);
+
+                points.push({
+                    x: Math.round(Math.max(5, quantity)),
+                    y: Math.round(Math.max(1, Math.min(500, price)))
+                });
+            }
+            for (let i = 1; i < points.length; i++) {
+                if (points[i].y > points[i - 1].y) {
+                    points[i].y = points[i - 1].y - 0.5;
+                }
+                if (points[i].x < points[i - 1].x) {
+                    points[i].x = points[i - 1].x + 2;
+                }
+            }
+
+            return points;
+        }
+        function drawDemandCurveOnSupplyChart(chart, demandPoints, clearingPrice, clearingIndex, scaledPrices, originalPrices) {
+            if (!chart || !chart.scales || !chart.scales.x || !chart.scales.y) return;
+
+            const ctx = chart.ctx;
+            const yScale = chart.scales.y;
+
+            ctx.save();
+
+            ctx.beginPath();
+            ctx.strokeStyle = '#E74C3C';
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([]);
+
+            let firstPoint = true;
+            for (let i = 0; i < demandPoints.length; i++) {
+                const x = chart.scales.x.getPixelForValue(demandPoints[i].x);
+                const y = yScale.getPixelForValue(demandPoints[i].y);
+
+                if (x >= chart.chartArea.left && x <= chart.chartArea.right &&
+                    y >= chart.chartArea.top && y <= chart.chartArea.bottom) {
+                    if (firstPoint) {
+                        ctx.moveTo(x, y);
+                        firstPoint = false;
+                    } else {
+                        ctx.lineTo(x, y);
+                    }
+                }
+            }
+            ctx.stroke();
+            if (clearingPrice !== null && clearingPrice !== undefined) {
+                const clearingY = yScale.getPixelForValue(clearingPrice);
+
+                if (clearingY >= chart.chartArea.top && clearingY <= chart.chartArea.bottom) {
+                    ctx.beginPath();
+                    ctx.moveTo(chart.chartArea.left, clearingY);
+                    ctx.lineTo(chart.chartArea.right, clearingY);
+                    ctx.strokeStyle = '#F39C12';
+                    ctx.lineWidth = 2.5;
+                    ctx.setLineDash([8, 6]);
+                    ctx.stroke();
+
+                    // Add price label
+                    ctx.font = 'bold 10px sans-serif';
+                    ctx.fillStyle = '#F39C12';
+                    ctx.shadowBlur = 0;
+                    ctx.setLineDash([]);
+                    ctx.fillText(`${clearingPrice.toFixed(2)} €/MWh`, chart.chartArea.right - 85, clearingY - 4);
+                }
+            }
+
+            ctx.restore();
+        }
+        function renderSupplyChart(canvas, supplyData, demand, demandPoints, round, hour) {
+            if (hourSupplyChartInstance) {
+                try { hourSupplyChartInstance.destroy(); } catch (e) { }
+                hourSupplyChartInstance = null;
+            }
+            const actualClearingPrice = (session.marketPrices && session.marketPrices[round] && session.marketPrices[round][hour])
+                ? session.marketPrices[round][hour]
+                : (supplyData.prices && supplyData.prices.length > 0 ? supplyData.prices[supplyData.prices.length - 1] : 70);
+            const sortedIndices = supplyData.prices
+                .map((p, idx) => ({ price: p, idx, label: supplyData.labels[idx], color: supplyData.colors[idx] }))
+                .sort((a, b) => a.price - b.price);
+
+            const sortedPrices = sortedIndices.map(item => item.price);
+            const sortedLabels = sortedIndices.map(item => item.label);
+            const sortedColors = sortedIndices.map(item => item.color);
+            let clearingIndex = -1;
+            for (let i = 0; i < sortedPrices.length; i++) {
+                if (sortedPrices[i] >= actualClearingPrice - 0.01) {
+                    clearingIndex = i;
+                    break;
+                }
+            }
+            if (clearingIndex === -1 && sortedPrices.length > 0) {
+                clearingIndex = sortedPrices.length;
+            }
+            let scaleFactor = 1.0;
+            if (clearingIndex !== -1 && clearingIndex < sortedPrices.length && clearingIndex >= 0) {
+                const priceAtClearing = sortedPrices[clearingIndex];
+                const targetIntersectionPercent = 0.5;
+
+                if (priceAtClearing > 0) {
+                    const targetScaledPrice = actualClearingPrice / targetIntersectionPercent;
+                    scaleFactor = targetScaledPrice / priceAtClearing;
+                    scaleFactor = Math.min(2.5, Math.max(0.3, scaleFactor));
+                }
+            }
+            const scaledPrices = sortedPrices.map(p => p * scaleFactor);
+            const maxScaledPrice = Math.max(...scaledPrices, actualClearingPrice * 2);
+            const yAxisMax = Math.max(maxScaledPrice, actualClearingPrice * 2) * 1.05;
+            const barColors = sortedColors;
+
+            hourSupplyChartInstance = new Chart(canvas, {
+                type: 'bar',
+                data: {
+                    labels: sortedLabels,
+                    datasets: [
+                        {
+                            type: 'bar',
+                            label: 'Tiekėjai',
+                            data: scaledPrices,
+                            backgroundColor: barColors,
+                            borderRadius: 4,
+                            borderWidth: 0.5,
+                            borderColor: 'rgba(0,0,0,.1)',
+                            order: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                title: (items) => sortedLabels[items[0].dataIndex],
+                                label: (item) => {
+                                    const idx = item.dataIndex;
+                                    return `Kaina: ${sortedPrices[idx].toFixed(2)} €/MWh`;
+                                },
+                                footer: () => {
+                                    return `Kliringo kaina: ${actualClearingPrice.toFixed(2)} €/MWh`;
+                                }
+                            }
+                        },
+                        zoom: {
+                            pan: {
+                                enabled: true,
+                                mode: 'xy',
+                                modifierKey: 'shift'
+                            },
+                            zoom: {
+                                wheel: {
+                                    enabled: true,
+                                    speed: 0.1
+                                },
+                                pinch: {
+                                    enabled: true
+                                },
+                                mode: 'xy',
+                                limits: {
+                                    y: { min: 0, max: yAxisMax * 2 }
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: yAxisMax,
+                            title: { display: true, text: 'Kaina (€/MWh)', font: { size: 10 }, color: '#888' },
+                            ticks: {
+                                font: { size: 9 },
+                                color: '#888',
+                                callback: function (value) {
+                                    return value.toFixed(0) + ' €';
+                                }
+                            },
+                            grid: { color: '#f0ebe0' }
+                        },
+                        x: {
+                            title: { display: true, text: 'Tiekėjai', font: { size: 9 }, color: '#888' },
+                            ticks: {
+                                font: { size: 8 },
+                                maxRotation: 45,
+                                minRotation: 45,
+                                autoSkip: true,
+                                maxTicksLimit: 12
+                            },
+                            grid: { display: false }
+                        }
+                    },
+                    animation: {
+                        duration: 200
+                    }
+                }
+            });
+
+            // Draw demand curve after chart is rendered
+            setTimeout(() => {
+                drawDemandCurveOnSupplyChart(hourSupplyChartInstance, demandPoints, actualClearingPrice, clearingIndex, scaledPrices, sortedPrices);
+            }, 50);
+
+            return { clearingIndex, clearingPrice: actualClearingPrice };
+        }
+
+        // ══════════════════════════════════════════════
+        // HOUR DETAIL MODAL
+        // ══════════════════════════════════════════════
+        async function openHourModal(round, hour) {
+            const prices = session.marketPrices[round] || [];
+            const mp = prices[hour] || session.marketPrice || 70;
+            const hourBids = ((myTeam.bidRows || {})[round] || [])[hour] || [];
+            const label = String(hour).padStart(2, '0') + ':00 — ' + String(hour + 1).padStart(2, '0') + ':00';
+
+            // Get real supply/demand data from backend
+            const roundObj = (session.rounds || []).find(r => r.round_number === round);
+            let supplyData = null;
+            let clearingPrice = mp;
+            let clearingQuantity = 300;
+            let demand = session.demand || 500;
+
+            if (roundObj && roundObj.status === 'calculated') {
+                try {
+                    const res = await API.Admin.getResults(session.id, roundObj.id);
+                    if (res && res.market_clearing && Array.isArray(res.market_clearing)) {
+                        const hourData = res.market_clearing.find(mc => mc.hour === hour);
+                        if (hourData) {
+                            supplyData = {
+                                labels: hourData.supply_offers?.map(o => o.source_name || `Tiekėjas ${o.source_index}`) || [],
+                                values: hourData.supply_offers?.map(o => o.quantity_mw) || [],
+                                colors: hourData.supply_offers?.map(o => o.color || '#4A90E2') || [],
+                                prices: hourData.supply_offers?.map(o => o.price) || []
+                            };
+                            clearingPrice = hourData.clearing_price || mp;
+                            clearingQuantity = hourData.clearing_quantity_mwh || clearingQuantity;
+                            demand = hourData.total_demand_mw || demand;
+                        }
+                    }
+                } catch (err) {
+                    console.warn('Failed to load market results:', err);
+                }
+            }
+
+            // Fallback to generated supply with real clearing price
+            if (!supplyData || !supplyData.values.length) {
+                supplyData = generateSupplyStackForHour(round, hour, clearingPrice);
+            }
+
+            const totalSupply = supplyData.values.reduce((sum, v) => sum + v, 0);
+
+            document.getElementById('hourModalBody').innerHTML = `
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px;">
+            <div style="background:#e8f0fb;border-radius:8px;padding:10px;text-align:center;">
+                <div style="font-size:18px;font-weight:700;color:#2f4a75;">${clearingPrice.toFixed(2)}</div>
+                <div style="font-size:10px;color:#888;margin-top:2px;">Rinkos kaina (€/MWh)</div>
+            </div>
+            <div style="background:#e8f0fb;border-radius:8px;padding:10px;text-align:center;">
+                <div style="font-size:18px;font-weight:700;color:#2f4a75;">${clearingQuantity}</div>
+                <div style="font-size:10px;color:#888;margin-top:2px;">Kliringo kiekis (MWh)</div>
+            </div>
+            <div style="background:#fef5e8;border-radius:8px;padding:10px;text-align:center;">
+                <div style="font-size:18px;font-weight:700;color:#e67e22;">${demand}</div>
+                <div style="font-size:10px;color:#888;margin-top:2px;">Paklausa (MW)</div>
+            </div>
+        </div>
+        
+        <div style="margin-bottom:20px;">
+            <div style="font-size:13px;font-weight:700;color:#2f4a75;margin-bottom:10px;">Gamybos grafikas (pagal tiekėjus)</div>
+            <div style="background:#f9f7f3;border-radius:10px;padding:12px;">
+                <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px;">
+                    <div style="display:flex;align-items:center;gap:6px;font-size:11px;"><span style="width:12px;height:12px;border-radius:2px;background:#4A90E2;"></span><span>Vėjas</span></div>
+                    <div style="display:flex;align-items:center;gap:6px;font-size:11px;"><span style="width:12px;height:12px;border-radius:2px;background:#F5A623;"></span><span>Saulė</span></div>
+                    <div style="display:flex;align-items:center;gap:6px;font-size:11px;"><span style="width:12px;height:12px;border-radius:2px;background:#7B8D8E;"></span><span>Dujos</span></div>
+                    <div style="display:flex;align-items:center;gap:6px;font-size:11px;"><span style="width:12px;height:12px;border-radius:2px;background:#2ECC71;"></span><span>Vanduo</span></div>
+                    <div style="display:flex;align-items:center;gap:6px;font-size:11px;"><span style="width:12px;height:12px;border-radius:2px;background:#9B59B6;"></span><span>Kita</span></div>
+                </div>
+                <div style="position:relative;height:220px;">
+                    <canvas id="supplyChart_modal"></canvas>
+                </div>
+                <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:11px;color:#888;">
+                    <span>Iš viso gamyba: <strong>${totalSupply} MW</strong></span>
+                    <span>Paklausa: <strong>${demand} MW</strong></span>
+                    <span>Kliringas: <strong>${clearingQuantity} MW @ ${clearingPrice.toFixed(2)} €</strong></span>
+                </div>
+            </div>
+        </div>
+        
+        <div>
+            <div style="font-size:13px;font-weight:700;color:#2f4a75;margin-bottom:10px;">Mano pasiūlymai šią valandą</div>
+            ${hourBids.length ? hourBids.map((bid, idx) => `
+                <div style="display:flex;justify-content:space-between;padding:8px 10px;background:#f9f7f3;border-radius:8px;margin-bottom:6px;">
+                    <span style="color:#777;">#${idx + 1}</span>
+                    <span style="font-weight:600;color:#2f4a75;">${bid.price} €/MWh</span>
+                    <span style="font-weight:600;">${bid.mw} MW</span>
+                    <span style="font-weight:600;color:${bid.type === 'buy' ? '#27ae60' : '#e74c3c'};">${bid.type === 'buy' ? 'Pirkimas' : 'Pardavimas'}</span>
+                    <span style="font-weight:600;color:#2f4a75;">${(+bid.price * +bid.mw).toLocaleString()} €</span>
+                </div>
+            `).join('') : `<p style="color:#bbb;font-size:12px;text-align:center;padding:16px;background:#f9f7f3;border-radius:8px;">Šiai valandai pasiūlymų nepateikta</p>`}
+        </div>
+    `;
+
+            document.getElementById('hourModal').classList.add('open');
+
+            // Render supply chart
+            setTimeout(() => {
+                const canvas = document.getElementById('supplyChart_modal');
+                if (canvas) {
+                    const maxQuantity = Math.max(totalSupply, demand) * 1.2;
+                    const demandPoints = generateDemandCurve(maxQuantity, clearingPrice, round, hour);
+                    renderSupplyChart(canvas, supplyData, demand, demandPoints, round, hour);
+                }
+            }, 50);
+        }
+        function closeHourModal() {
+            document.getElementById('hourModal').classList.remove('open');
+            if (hourSupplyChartInstance) {
+                try { hourSupplyChartInstance.destroy(); } catch (e) { }
+                hourSupplyChartInstance = null;
+            }
+        }
+
+        // ══════════════════════════════════════════════
+        // RENDER
+        // ══════════════════════════════════════════════
+        function renderRoundNav() {
+            const nav = document.getElementById('roundNav');
+            if (!nav) {
+                console.error('Round nav element not found');
+                return;
+            }
+
+            const cr = session.currentRound;
+            const nr = session.numRounds;
+
+            console.log('Rendering round nav. Current round:', cr, 'Total rounds:', nr);
+
+            let html = '<span class="rnav-label">Dienos:</span>';
+            for (let r = 1; r <= nr; r++) {
+                let cls = 'rbtn';
+                if (r === cr) {
+                    cls += ' current';
+                } else if (r < cr) {
+                    cls += ' past';
+                }
+                const lock = r < cr ? '🔒 ' : '';
+                const viewingClass = (r === viewRound) ? ' viewing' : '';
+                html += `<button class="${cls}${viewingClass}" onclick="switchRound(${r})" id="rbtn_${r}">${lock} D${r}</button>`;
+            }
+            nav.innerHTML = html;
+            console.log('Round nav HTML set:', html);
+        }
+
+        function switchRound(r) {
+            // Save current draft bids before switching
+            if (viewRound === session.currentRound && !editingSubmitted) {
+                saveDraftRows(viewRound);
+            }
+            viewRound = r;
+            editingSubmitted = false;
+
+            // Force reload market prices for the selected round
+            renderRound();
+        }
+
+        function saveDraftRows(round) {
+            if (!myTeam.bidRows) myTeam.bidRows = {};
+            const rows = [];
+            for (let i = 0; i < NUM_HOURS; i++) {
+                const hourBids = [];
+                let bidIdx = 0;
+                while (true) {
+                    const p = document.getElementById('price_' + i + '_' + bidIdx);
+                    if (!p) break;
+                    const m = document.getElementById('mw_' + i + '_' + bidIdx);
+                    const t = document.getElementById('type_' + i + '_' + bidIdx);
+                    const price = p ? +p.value || 0 : 0;
+                    const mw = m ? +m.value || 0 : 0;
+                    if (price && mw) {
+                        hourBids.push({ price, mw, type: t ? t.value : 'buy' });
+                    }
+                    bidIdx++;
+                }
+                rows.push(hourBids);
+            }
+            myTeam.bidRows[round] = rows;
+        }
+
+        function toggleHourBids(hourId) {
+            const content = document.getElementById(hourId);
+            const icon = document.getElementById(hourId + '_icon');
+
+            if (content) {
+                if (content.style.display === 'none' || content.style.display === '') {
+                    content.style.display = 'block';
+                    if (icon) icon.textContent = '▼';
+                } else {
+                    content.style.display = 'none';
+                    if (icon) icon.textContent = '▶';
+                }
+            }
+        }
+
+        function addBidToHour(hour) {
+            const container = document.getElementById('hour_' + viewRound + '_' + hour);
+            if (!container) return;
+
+            const detailItems = container.querySelectorAll('.bid-detail-item');
+            const bidIdx = detailItems.length;
+
+            if (bidIdx >= 3) {
+                toast('Maksimalus 3 pasiūlymai per valandą');
+                return;
+            }
+
+            const newBid = document.createElement('div');
+            newBid.className = 'bid-detail-item';
+            newBid.id = 'bid_' + hour + '_' + bidIdx;
+            newBid.innerHTML = `
+            <span style="color:#aaa;">↳</span>
+            <span style="color:#888;">#${bidIdx + 1}</span>
+            <input class="bid-input" type="number" id="price_${hour}_${bidIdx}" placeholder="Kaina" min="0" step="0.01" oninput="onBidInput(${hour})">
+            <input class="bid-input" type="number" id="mw_${hour}_${bidIdx}" placeholder="MW" min="0" step="1" oninput="onBidInput(${hour})">
+            <select class="bid-select" id="type_${hour}_${bidIdx}" onchange="onBidInput(${hour})">
+              <option value="buy">Pirkti</option>
+              <option value="sell">Parduoti</option>
+            </select>
+            <button class="bid-remove-btn" onclick="removeBidFromHour(${hour}, ${bidIdx})">×</button>
+          `;
+
+            container.appendChild(newBid);
+            onBidInput(hour);
+        }
+
+        function removeBidFromHour(hour, bidIdx) {
+            const bidEl = document.getElementById('bid_' + hour + '_' + bidIdx);
+            if (bidEl) bidEl.remove();
+
+            // Renumber remaining bids
+            const container = document.getElementById('hour_' + viewRound + '_' + hour);
+            if (container) {
+                const items = container.querySelectorAll('.bid-detail-item');
+                items.forEach((item, idx) => {
+                    const numSpan = item.querySelector('span:nth-child(2)');
+                    if (numSpan) numSpan.textContent = '#' + (idx + 1);
+
+                    // Update IDs
+                    const oldIdx = item.id.split('_').pop();
+                    item.id = 'bid_' + hour + '_' + idx;
+
+                    const priceInput = item.querySelector('input[type="number"]');
+                    const mwInput = item.querySelectorAll('input[type="number"]')[1];
+                    const typeSelect = item.querySelector('select');
+                    const removeBtn = item.querySelector('button');
+
+                    if (priceInput) priceInput.id = 'price_' + hour + '_' + idx;
+                    if (mwInput) mwInput.id = 'mw_' + hour + '_' + idx;
+                    if (typeSelect) typeSelect.id = 'type_' + hour + '_' + idx;
+                    if (removeBtn) removeBtn.onclick = () => removeBidFromHour(hour, idx);
+                });
+            }
+
+            onBidInput(hour);
+        }
+
+        function renderRound() {
+            const cr = session.current_round || session.currentRound || 1;
+            const isReadOnly = viewRound < cr;
+            const isFuture = viewRound > cr;
+
+            // Use session.rounds if it exists, fallback to stub
+            const backendRound = (session.rounds || []).find(h => h.round_number === viewRound);
+            const mp = backendRound ? (backendRound.clearing_price || 0) : (session.market_price || session.marketPrice || 0);
+            const demand = backendRound ? (backendRound.total_volume_cleared || 0) : (session.demand || 0);
+            const weather = session.weather || '';
+
+            // Ensure hourly prices exist for this round (fallback to flat market price)
+            if (!session.marketPrices) session.marketPrices = {};
+            if (!session.marketPrices[viewRound]) {
+                session.marketPrices[viewRound] = Array(NUM_HOURS).fill(session.market_price || 70);
+            }
+
+            const savedRows = (myTeam.bidRows || {})[viewRound] || Array(NUM_HOURS).fill(null).map(() => []);
+            const isSubmitted = (myTeam.bids || []).some(b => b.round === viewRound && b.submitted);
+            const canEdit = isSubmitted && !isReadOnly && session.roundStarted;
+            const isEditing = editingSubmitted && canEdit;
+            const disabled = isReadOnly || isFuture || (isSubmitted && !isEditing);
+
+            const betsHdr = document.getElementById('betsHdr');
+            if (session.betsOpen && !isReadOnly) {
+                betsHdr.className = 'bets-status-hdr bets-open-hdr';
+                betsHdr.textContent = 'Galima statyti';
+            } else {
+                betsHdr.className = 'bets-status-hdr bets-closed-hdr';
+                betsHdr.textContent = 'Negalima statyti';
+            }
+
+            const acc = getAccumulation(viewRound);
+
+            // Try to find profit for this specific round for this team from transactions
+            let roundProfit = 0;
+            if (isReadOnly) {
+                const myTxs = (session.transactions || []).filter(tx => tx.round === viewRound && (tx.teamName === myTeam.name || tx.teamId === myTeam.id));
+                if (myTxs.length > 0) {
+                    let buyCost = 0, sellRev = 0, netBuy = 0, netSell = 0;
+                    myTxs.forEach(tx => {
+                        if (tx.type === 'buy') { buyCost += tx.mw * tx.price; netBuy += tx.mw; }
+                        else { sellRev += tx.mw * tx.price; netSell += tx.mw; }
+                    });
+                    const net = netBuy - netSell;
+                    roundProfit = Math.round(sellRev - buyCost + net * (session.market_price || session.marketPrice || 70));
+                } else if (myTeam.roundHistory) {
+                    const rhMatch = myTeam.roundHistory.find(r => r.round === viewRound);
+                    if (rhMatch) roundProfit = rhMatch.profit;
+                }
+            }
+            const roundResult = isReadOnly ? { profit: roundProfit } : null;
+
+            // Calculate battery state for each hour
+            let currentBattery = myTeam.batteryStored || 0;
+            const batteryCapacity = myTeam.batteryCapacity || session.maxPower || 100;
+            const batteryHistory = [currentBattery]; // Start with initial
+
+            for (let i = 0; i < savedRows.length; i++) {
+                const hourBids = savedRows[i];
+                let netMW = 0;
+                if (hourBids && hourBids.length) {
+                    for (const bid of hourBids) {
+                        if (bid && bid.price) {
+                            if (bid.type === 'buy') netMW += bid.mw;
+                            else if (bid.type === 'sell') netMW -= bid.mw;
+                        }
+                    }
+                }
+                currentBattery += netMW;
+                currentBattery = Math.min(Math.max(currentBattery, 0), batteryCapacity);
+                batteryHistory.push(currentBattery);
+            }
+
+            // Calculate average market price for the selected round
+            const selectedRoundPrices = session.marketPrices[viewRound] || Array(24).fill(session.market_price || 70);
+            const avgPrice = selectedRoundPrices.reduce((a, b) => a + b, 0) / 24;
+
+            // Calculate total demand for the selected round (if available from backend)
+            let totalDemand = 0;
+            if (backendRound && backendRound.total_volume_cleared) {
+                totalDemand = backendRound.total_volume_cleared;
+            } else if (session.marketPrices[viewRound]) {
+                // Estimate demand from prices (rough approximation)
+                totalDemand = Math.round(session.base_demand_mw || 500);
+            } else {
+                totalDemand = session.demand || 0;
+            }
+
+            let roundProfitDisplay = null;
+            
+            if (isReadOnly || (viewRound < session.currentRound)) {
+                let profit = getRoundProfit(viewRound);
+
+                if (profit !== null && profit !== undefined && profit !== 0) {
+                    roundProfitDisplay = {
+                        profit: Math.abs(profit),
+                        sign: profit >= 0 ? '+' : '-',
+                        color: profit >= 0 ? '#27ae60' : '#e74c3c'
+                    };
+                }
+            } else if (viewRound === session.currentRound && !isReadOnly) {
+                const estimatedProfit = calculateRoundProfitFrontend(viewRound);
+                if (estimatedProfit !== 0) {
+                    roundProfitDisplay = {
+                        profit: Math.abs(estimatedProfit),
+                        sign: estimatedProfit >= 0 ? '+' : '-',
+                        color: estimatedProfit >= 0 ? '#27ae60' : '#e74c3c'
+                    };
+                }
+            }
+
+
+            document.getElementById('mainContent').innerHTML = `
+            <div class="readonly-banner ${isReadOnly ? '' : 'hidden'}">
+              Diena ${viewRound} baigta — tik peržiūra.
+              <button class="btn btn-sec" style="padding:2px 8px;font-size:11px;margin-left:6px;" onclick="switchRound(${cr})">→ D${cr}</button>
+            </div>
+
+            <!-- CHART -->
+            <div class="chart-card">
+              <div class="chart-card-title">
+                <h3>Rinkos kainos — Diena ${viewRound}</h3>
+                <span>Spustelėkite ant valandos norėdami matyti išsamią informaciją</span>
+              </div>
+              <div class="chart-wrap"><canvas id="priceChart"></canvas></div>
+              <div class="chart-note">Žalios/raudonos apskritimai = jūsų pasiūlymai (skaičius = MW) · Punktyrinės = juodraštis</div>
+            </div>
+
+                <!-- BIDS -->
+            <div class="bid-card">
+              <div class="bid-card-header">
+                <h3>Pasiūlymai — Diena ${viewRound} (24 val.)</h3>
+                <div class="bid-actions">
+                  ${isSubmitted && !isEditing ? `<span class="bid-submitted-pill">Pateikta</span>
+                    ${canEdit ? `<button class="btn btn-warn-sm" onclick="editBids()">Redaguoti</button>` : ''}` : ''}
+                  ${isEditing ? '<span class="bid-draft-pill">Redaguojama...</span>' : ''}
+                  ${(!disabled || isEditing) && !isReadOnly && !isFuture ? `
+                    <button class="btn btn-sec" onclick="clearBids()">Išvalyti</button>
+                    <button class="btn btn-primary" onclick="submitBids()" ${session.betsOpen ? '' : 'disabled'}>
+                      ${isEditing ? 'Pateikti iš naujo' : (session.betsOpen ? 'Pateikti' : 'Uždaryti')}
+                    </button>` : ''}
+                </div>
+              </div>
+
+
+              <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;padding:0 4px;">
+                  <span style="font-size:10px;background:#fef5e8;color:#e67e22;padding:2px 7px;border-radius:12px;">Pradinė: ${batteryHistory[0].toFixed(0)} MWh</span>
+                  <span style="font-size:10px;background:#e8f0fb;color:#2f4a75;padding:2px 7px;border-radius:12px;">Talpa: ${batteryCapacity} MWh</span>
+                  <span style="font-size:10px;background:#eaf2ff;color:#2f4a75;padding:2px 7px;border-radius:12px;">Dabartinė vid. kaina: ${avgPrice.toFixed(2)} €/MWh</span>
+                  <span style="font-size:10px;background:#e8f8f0;color:#27ae60;padding:2px 7px;border-radius:12px;" id="balance-before-day">Balansas prieš: €${getBalanceBeforeDay(viewRound).toLocaleString()}</span>
+                  <span style="font-size:10px;background:#e8f8f0;color:#27ae60;padding:2px 7px;border-radius:12px;" id="balance-after-day">Balansas po: €${getBalanceAfterDay(viewRound) !== null ? getBalanceAfterDay(viewRound).toLocaleString() : 'Klaida'}</span>
+                  ${roundProfitDisplay ? `<span style="font-size:10px;background:${roundProfitDisplay.color === '#27ae60' ? '#e8f8f0' : '#fef5e8'};color:${roundProfitDisplay.color};padding:2px 7px;border-radius:12px;">D${viewRound} pelnas: ${roundProfitDisplay.sign}€${Math.abs(roundProfitDisplay.profit).toLocaleString()}</span>` : ''}
+                </div>
+
+
+              <div class="bid-scroll">
+                <div class="bid-row header-row">
+                  <span></span><span>Val.</span><span>Net MW</span><span>Iš viso MW</span><span>Statymų #</span><span>Talpa Prieš</span><span>Po</span>
+                </div>
+                ${savedRows.map((hourBids, hour) => {
+                const netMW = hourBids.reduce((sum, b) => sum + (b.type === 'buy' ? b.mw : -b.mw), 0);
+                const totalMW = hourBids.reduce((sum, b) => sum + b.mw, 0);
+                const bidCount = hourBids.length;
+                const batteryBefore = batteryHistory[hour];
+                const batteryAfter = batteryHistory[hour + 1];
+                const netColor = netMW > 0 ? '#27ae60' : (netMW < 0 ? '#e74c3c' : '#888');
+                const netPrefix = netMW > 0 ? '+' : '';
+                const hourId = `hour_${viewRound}_${hour}`;
+
+                return `
+                    <div style="border-bottom:1px solid #f0ebe0;">
+                      <div class="bid-row ${hourBids.length ? 'has-bid' : ''}" onclick="toggleHourBids('${hourId}')">
+                        <span class="bid-expand-icon" id="${hourId}_icon">▶</span>
+                        <span style="font-weight:600;color:#2f4a75;">${String(hour).padStart(2, '0')}:00</span>
+                        <span style="color:${netColor};font-weight:600;">${netPrefix}${netMW} MW</span>
+                        <span style="color:#555;">${totalMW} MW</span>
+                        <span style="color:#f39c12;">${bidCount}</span>
+                        <span style="color:#888;font-weight:600;">${batteryBefore.toFixed(0)}</span>
+                        <span style="color:#f39c12;font-weight:600;">${batteryAfter.toFixed(0)}</span>
+                      </div>
+                      <div id="${hourId}" class="bid-detail-row">
+                        <div class="bid-detail-header">
+                          <span></span><span>#</span><span>Kaina €/MWh</span><span>Galia MW</span><span>Tipas</span><span></span>
+                        </div>
+                        ${hourBids.map((bid, bidIdx) => `
+                          <div class="bid-detail-item" id="bid_${hour}_${bidIdx}">
+                            <span style="color:#aaa;">↳</span>
+                            <span style="color:#888;">#${bidIdx + 1}</span>
+                            <input class="bid-input" type="number" id="price_${hour}_${bidIdx}" value="${bid.price || ''}" min="0" step="0.01" ${disabled ? 'disabled' : ''} oninput="onBidInput(${hour})">
+                            <input class="bid-input" type="number" id="mw_${hour}_${bidIdx}" value="${bid.mw || ''}" min="0" step="1" ${disabled ? 'disabled' : ''} oninput="onBidInput(${hour})">
+                            <select class="bid-select" id="type_${hour}_${bidIdx}" ${disabled ? 'disabled' : ''} onchange="onBidInput(${hour})">
+                              <option value="buy" ${bid.type === 'buy' ? 'selected' : ''}>Pirkti</option>
+                              <option value="sell" ${bid.type === 'sell' ? 'selected' : ''}>Parduoti</option>
+                            </select>
+                            ${!disabled ? `<button class="bid-remove-btn" onclick="removeBidFromHour(${hour}, ${bidIdx})">×</button>` : '<span></span>'}
+                          </div>
+                        `).join('')}
+                        ${!disabled && hourBids.length < 3 ? `<div style="padding:8px;text-align:center;">
+                          <button class="btn btn-sec" style="font-size:11px;padding:4px 12px;" onclick="addBidToHour(${hour})">+ Pridėti pasiūlymą</button>
+                        </div>` : ''}
+                      </div>
+                    </div>
+                  `;
+            }).join('')}
+              </div>
+              <div class="bid-footer">
+                <span></span><span>IŠ VISO</span>
+                <span id="totalNetMW">—</span>
+                <span id="totalMW">—</span>
+                <span id="totalBids">—</span>
+                <span>${(myTeam.batteryStored || 0).toFixed(0)}</span>
+                <span id="finalBattery" style="color:#f39c12;">—</span>
+              </div>
+              <div id="bidErrors" style="margin-top:6px;"></div>
+            </div>
+            <!-- ENERGY -->
+            <div class="energy-card">
+              <h3>Energijos portfelis (iki D${viewRound})</h3>
+              <div class="energy-grid">
+                <div class="ebox highlight"><div class="v">${acc.totalBought}<small style="font-size:9px;"> MWh</small></div><div class="l">Pirkta</div></div>
+                <div class="ebox"><div class="v">${acc.totalSold}<small style="font-size:9px;"> MWh</small></div><div class="l">Parduota</div></div>
+                <div class="ebox"><div class="v">${acc.net}<small style="font-size:9px;"> MWh</small></div><div class="l">Grynasis</div></div>
+                <div class="ebox highlight"><div class="v" style="color:${acc.pnl >= 0 ? '#27ae60' : '#e74c3c'}">${acc.pnl >= 0 ? '+' : ''}€${Math.abs(acc.pnl).toLocaleString()}</div><div class="l">P&amp;L</div></div>
+              </div>
+            </div>
+
+
+          `;
+
+            // Render nav highlights
+            document.querySelectorAll('.rbtn').forEach(b => b.classList.remove('viewing'));
+            const rb = document.getElementById('rbtn_' + viewRound);
+            if (rb) rb.classList.add('viewing');
+
+            updateTotals();
+            renderChart(viewRound);
+        }
+
+        // ══════════════════════════════════════════════
+        // BID INTERACTIONS
+        // ══════════════════════════════════════════════
+        function onBidInput(hour) {
+            updateTotals();
+            updateEnergyAccumulation();
+            // Update draft line on chart
+            if (editingSubmitted || !(myTeam.bids || []).some(b => b.round === viewRound && b.submitted)) {
+                renderChart(viewRound);
+            }
+        }
+
+        function updateTotals() {
+            let totalNetMW = 0, totalMW = 0, totalBids = 0;
+
+            // Calculate starting battery based on previous days
+            let currentBattery;
+            if (viewRound === 1) {
+                currentBattery = myTeam.batteryStored || 0;
+            } else {
+                // Calculate previous day's ending battery
+                const prevRound = viewRound - 1;
+                const prevRoundBids = (myTeam.bidRows || {})[prevRound] || [];
+                let prevBattery = myTeam.batteryStored || 0;
+                const batteryCapacity = myTeam.batteryCapacity || 100;
+
+                for (let i = 0; i < prevRoundBids.length; i++) {
+                    const hourBids = prevRoundBids[i];
+                    let netMW = 0;
+                    if (hourBids && hourBids.length) {
+                        for (const bid of hourBids) {
+                            if (bid && bid.price) {
+                                if (bid.type === 'buy') netMW += bid.mw;
+                                else if (bid.type === 'sell') netMW -= bid.mw;
+                            }
+                        }
+                    }
+                    prevBattery += netMW;
+                    prevBattery = Math.min(Math.max(prevBattery, 0), batteryCapacity);
+                }
+                currentBattery = prevBattery;
+            }
+
+            const batteryCapacity = myTeam.batteryCapacity || session.maxPower || 100;
+
+            for (let h = 0; h < NUM_HOURS; h++) {
+                let bidIdx = 0;
+                let hourNetMW = 0, hourTotalMW = 0;
+
+                while (true) {
+                    const p = document.getElementById('price_' + h + '_' + bidIdx);
+                    if (!p) break;
+                    const m = document.getElementById('mw_' + h + '_' + bidIdx);
+                    const t = document.getElementById('type_' + h + '_' + bidIdx);
+
+                    const price = +p.value || 0;
+                    const mw = +m.value || 0;
+
+                    if (price && mw) {
+                        totalBids++;
+                        hourTotalMW += mw;
+                        if (t && t.value === 'buy') {
+                            hourNetMW += mw;
+                        } else {
+                            hourNetMW -= mw;
+                        }
+                    }
+                    bidIdx++;
+                }
+
+                totalNetMW += hourNetMW;
+                totalMW += hourTotalMW;
+                const rowNetEl = document.querySelector(`#hour_${viewRound}_${h}`)?.parentElement?.querySelector('.bid-row span:nth-child(3)');
+                const rowTotalEl = document.querySelector(`#hour_${viewRound}_${h}`)?.parentElement?.querySelector('.bid-row span:nth-child(4)');
+                const rowCountEl = document.querySelector(`#hour_${viewRound}_${h}`)?.parentElement?.querySelector('.bid-row span:nth-child(5)');
+                const rowBeforeEl = document.querySelector(`#hour_${viewRound}_${h}`)?.parentElement?.querySelector('.bid-row span:nth-child(6)');
+                const rowAfterEl = document.querySelector(`#hour_${viewRound}_${h}`)?.parentElement?.querySelector('.bid-row span:nth-child(7)');
+
+                const batteryBefore = currentBattery;
+                currentBattery += hourNetMW;
+                currentBattery = Math.min(Math.max(currentBattery, 0), batteryCapacity);
+                const batteryAfter = currentBattery;
+
+                if (rowNetEl) {
+                    const netColor = hourNetMW > 0 ? '#27ae60' : (hourNetMW < 0 ? '#e74c3c' : '#888');
+                    const netPrefix = hourNetMW > 0 ? '+' : '';
+                    rowNetEl.style.color = netColor;
+                    rowNetEl.style.fontWeight = '600';
+                    rowNetEl.textContent = netPrefix + hourNetMW + ' MW';
+                }
+                if (rowTotalEl) {
+                    rowTotalEl.textContent = hourTotalMW + ' MW';
+                }
+                if (rowCountEl) {
+                    rowCountEl.textContent = bidIdx;
+                }
+                if (rowBeforeEl) {
+                    rowBeforeEl.textContent = batteryBefore.toFixed(0);
+                }
+                if (rowAfterEl) {
+                    rowAfterEl.textContent = batteryAfter.toFixed(0);
+                }
+            }
+
+            const fb = document.getElementById('finalBattery');
+            const tnet = document.getElementById('totalNetMW');
+            const tmw = document.getElementById('totalMW');
+            const tb = document.getElementById('totalBids');
+
+            if (fb) fb.textContent = currentBattery.toFixed(0);
+            if (tnet) tnet.textContent = totalNetMW ? (totalNetMW > 0 ? '+' : '') + totalNetMW + ' MW' : '—';
+            if (tmw) tmw.textContent = totalMW ? totalMW + ' MW' : '—';
+            if (tb) tb.textContent = totalBids || '—';
+        }
+
+        async function updateEnergyAccumulation() {
+            if (!myTeam || !myTeam.id) return;
+            try {
+                const state = await API.Players.getState(myTeam.id);
+                const boxes = document.querySelectorAll('.energy-grid .ebox .v');
+                // Based on backend TeamStateResponse: {current_battery_mwh, total_profit}
+                if (boxes[3]) {
+                    boxes[3].style.color = state.total_profit >= 0 ? '#27ae60' : '#e74c3c';
+                    boxes[3].textContent = (state.total_profit >= 0 ? '+' : '') + '€' + Math.abs(Math.round(state.total_profit)).toLocaleString();
+                }
+                if (boxes[2]) boxes[2].textContent = state.current_battery_mwh.toFixed(1) + ' MW';
+            } catch (e) {
+                console.error('Failed to update stats:', e);
+            }
+        }
+
+        function editBids() {
+            editingSubmitted = true;
+            renderRound();
+            toast('Redagavimo režimas — pakeiskite ir pateikite iš naujo');
+        }
+
+        async function submitBids() {
+            if (session.status !== 'active') { toast('Sesija neaktyvi'); return; }
+
+            const errors = [], formattedBids = [];
+            let totalBidCount = 0;
+
+            for (let h = 0; h < NUM_HOURS; h++) {
+                let bidIdx = 0;
+                while (true) {
+                    const p = document.getElementById('price_' + h + '_' + bidIdx);
+                    if (!p) break;
+                    const m = document.getElementById('mw_' + h + '_' + bidIdx);
+                    const t = document.getElementById('type_' + h + '_' + bidIdx);
+
+                    const price = +p.value;
+                    const mw = +m.value;
+
+                    if (price || mw) {
+                        if (!price || price <= 0) errors.push(`${String(h).padStart(2, '0')}:00 #${bidIdx + 1} — netinkama kaina`);
+                        else if (!mw || mw <= 0) errors.push(`${String(h).padStart(2, '0')}:00 #${bidIdx + 1} — netinkamas kiekis`);
+                        else {
+                            formattedBids.push({
+                                hour: h,
+                                price: price,
+                                volume_mwh: mw,
+                                bid_type: (t ? t.value : 'buy') === 'buy'
+                            });
+                            totalBidCount++;
+                        }
+                    }
+                    bidIdx++;
+                }
+            }
+
+            if (errors.length) {
+                toast('Patikrinkite duomenis');
+                return;
+            }
+
+            if (totalBidCount === 0) { toast('Įveskite bent vieną pasiūlymą'); return; }
+
+            try {
+                const currentRoundObj = session.rounds?.find(r => r.status === 'bidding');
+                if (!currentRoundObj) {
+                    toast('Nėra aktyvaus raundo');
+                    return;
+                }
+
+                const rid = currentRoundObj.id;
+                const submittedBids = await API.Bids.submit(myTeam.id, rid, formattedBids);
+                if (submittedBids && submittedBids.length) {
+                    const currentRound = session.currentRound;
+
+                    // Create fresh bidRows array for this round
+                    const newBidRows = Array(24).fill(null).map(() => []);
+                    submittedBids.forEach(bid => {
+                        newBidRows[bid.hour].push({
+                            price: bid.price,
+                            mw: bid.volume_mwh,
+                            type: bid.bid_type ? 'buy' : 'sell'
+                        });
+                    });
+                    myTeam.bidRows[currentRound] = newBidRows;
+                    if (!myTeam.bids.some(b => b.round === currentRound)) {
+                        myTeam.bids.push({ round: currentRound, submitted: true });
+                    } else {
+                        const existingBid = myTeam.bids.find(b => b.round === currentRound);
+                        if (existingBid) existingBid.submitted = true;
+                    }
+                }
+
+                toast('Pasiūlymai sėkmingai pateikti!');
+                editingSubmitted = false;
+
+                renderRound();
+                renderChart(viewRound);
+
+            } catch (err) {
+                console.error('Submit error:', err);
+                toast('Klaida pateikiant: ' + err.message);
+            }
+        }
+        function clearBids() {
+            if (!confirm('Ar tikrai norite išvalyti visus pasiūlymus šiai dienai?')) return;
+
+            if (myTeam.bidRows && myTeam.bidRows[viewRound]) {
+                myTeam.bidRows[viewRound] = Array(24).fill(null).map(() => []);
+            }
+
+            if (editingSubmitted) {
+                editingSubmitted = false;
+            }
+
+            renderRound();
+            toast('Visi pasiūlymai išvalyti');
+        }
+
+        function saveTeamToSession() {
+            try {
+                const sessions = JSON.parse(sessionStorage.getItem('adminSessions')) || [];
+                const idx = sessions.findIndex(s => s.id === session.id);
+                if (idx >= 0) {
+                    if (!sessions[idx].marketPrices) sessions[idx].marketPrices = {};
+                    Object.assign(sessions[idx].marketPrices, session.marketPrices);
+                    const tIdx = sessions[idx].teams.findIndex(t => t.id === myTeam.id);
+                    if (tIdx >= 0) sessions[idx].teams[tIdx] = myTeam;
+                    else sessions[idx].teams.push(myTeam);
+                    sessionStorage.setItem('adminSessions', JSON.stringify(sessions));
+                }
+            } catch (e) { }
+        }
+        // excess function
+        function buildTxList() {
+            const txs = (session.transactions || []).filter(tx => tx.teamId === myTeam.id || tx.teamName === myTeam.name);
+            if (!txs.length) return '<p style="color:#bbb;font-size:11px;padding:6px 0;">Nėra sandorių</p>';
+            return txs.slice().reverse().map(tx => `
+            <div class="tx-row">
+              <span class="${tx.type === 'buy' ? 'tx-buy' : 'tx-sell'}">${tx.type === 'buy' ? '▲' : '▼'}</span>
+              <span class="tx-info">${tx.mw} MW @ ${tx.price} €/MWh</span>
+              <span class="tx-meta">D${tx.round}</span>
+            </div>`).join('');
+        }
+
+        function getAccumulation(upToRound) {
+            let totalBought = 0, totalSold = 0, totalCostBuy = 0, totalRevSell = 0;
+
+            for (let r = 1; r <= upToRound; r++) {
+                const rows = (myTeam.bidRows || {})[r] || [];
+                const marketPrices = session.marketPrices[r] || Array(24).fill(session.marketPrice || 70);
+
+                rows.forEach((hourBids, hour) => {
+                    if (!hourBids || !hourBids.length) return;
+                    const clearingPrice = marketPrices[hour];
+
+                    hourBids.forEach(bid => {
+                        if (!bid.price || !bid.mw) return;
+                        if (bid.type === 'buy') {
+                            totalBought += +bid.mw;
+                            totalCostBuy += +bid.mw * clearingPrice;  
+                        } else {
+                            totalSold += +bid.mw;
+                            totalRevSell += +bid.mw * clearingPrice;  
+                        }
+                    });
+                });
+            }
+
+            const net = totalBought - totalSold;
+            const pnl = Math.round(totalRevSell - totalCostBuy); 
+            return { totalBought, totalSold, net, pnl };
+        }
+
+        // ══════════════════════════════════════════════
+        // SIDEBAR / MISC
+        // ══════════════════════════════════════════════
+        const menuBtn = document.getElementById('menuBtn');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+        menuBtn.addEventListener('click', e => { e.stopPropagation(); sidebar.classList.toggle('active'); overlay.classList.toggle('active'); });
+        overlay.addEventListener('click', () => { sidebar.classList.remove('active'); overlay.classList.remove('active'); });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                sidebar.classList.remove('active');
+                overlay.classList.remove('active');
+                closeHourModal();
+            }
+        });
+        document.querySelectorAll('.sb-item').forEach(i => i.addEventListener('click', () => { sidebar.classList.remove('active'); overlay.classList.remove('active'); }));
+        document.getElementById('hourModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeHourModal(); });
+
+        function nav(p) { window.location.href = p; }
+        function logout() { if (confirm('Atsijungti?')) { sessionStorage.removeItem('myTeamId'); sessionStorage.removeItem('gamePin'); window.location.href = '/pages/join.html'; } }
+        function toast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 2800); }
+
+        async function init() {
+            await loadSession();
+
+            if (!session || !myTeam) {
+                console.error('Session or team not loaded');
+                return;
+            }
+
+            viewRound = session.currentRound || 1;
+            const tb = document.getElementById('teamBadge');
+            if (tb) tb.textContent = myTeam.name;
+
+            renderRoundNav();
+
+            renderRound();
+
+            const sid = sessionStorage.getItem(KEYS.SESSION_ID);
+            if (sid) {
+                startPlayerWS(sid);
+            }
+        }
+
+        async function refreshBalance() {
+            if (!myTeam || !myTeam.id) return;
+            try {
+                const state = await API.Players.getState(myTeam.id);
+                if (state && state.total_profit !== undefined) {
+                    myTeam.balance = state.total_profit;
+
+                    // Refresh round history
+                    if (state.round_history && Array.isArray(state.round_history)) {
+                        myTeam.roundHistory = state.round_history;
+                    }
+
+                    // Update balance displays
+                    const balanceBeforeEl = document.getElementById('balance-before-day');
+                    const balanceAfterEl = document.getElementById('balance-after-day');
+
+                    if (balanceBeforeEl && viewRound) {
+                        balanceBeforeEl.textContent = `Balansas prieš: €${getBalanceBeforeDay(viewRound).toLocaleString()}`;
+                    }
+
+                    if (balanceAfterEl && viewRound) {
+                        const afterBalance = getBalanceAfterDay(viewRound);
+                        balanceAfterEl.textContent = `Balansas po: €${afterBalance !== null ? afterBalance.toLocaleString() : 'Klaida'}`;
+                    }
+
+                    // Update status bar balance
+                    const balanceElements = document.querySelectorAll('.stat-chip .v');
+                    balanceElements.forEach(el => {
+                        if (el.textContent.includes('€')) {
+                            el.textContent = `€${myTeam.balance.toLocaleString()}`;
+                            el.style.color = '#27ae60';
+                        }
+                    });
+                }
+            } catch (e) {
+                console.warn('Failed to refresh balance:', e);
+            }
+        }
+        let playerWS = null;
+        function startPlayerWS(sessionId) {
+            if (playerWS) return;
+            try {
+                playerWS = window.WS.open(sessionId, {
+                    onMessage: async (data) => {
+                        console.log('[PlayerWS] Message:', data);
+                        if (['SESSION_STARTED', 'ROUND_CALCULATED', 'NEW_ROUND', 'SESSION_FINISHED'].includes(data.event)) {
+                            if (data.event === 'NEW_ROUND') {
+                                toast('Naujas raundas!');
+                            } else if (data.event === 'ROUND_CALCULATED') {
+                                toast('Raundo rezultatai apskaičiuoti!');
+                                toast('Raundo rezultatai apskaičiuoti!');
+                                await refreshBalance();
+                            }
+                            await loadSession();
+                            if (data.event === 'NEW_ROUND' && session && session.current_round) {
+                                viewRound = session.current_round;
+                            }
+                            renderRoundNav();
+                            renderRound();
+                        }
+                    }
+                });
+            } catch (e) {
+                console.warn('WS Init failed:', e);
+            }
+        }
+        init();
+    </script>
+</body>
+</html>

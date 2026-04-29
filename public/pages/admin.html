@@ -1,0 +1,3745 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin — Pavadinimas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@2.0.0/dist/chartjs-plugin-annotation.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+        }
+
+        body {
+            font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+            background: linear-gradient(135deg,#f5f1e8 0%,#f0ebe0 100%);
+            background-attachment: fixed;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+            body::before {
+                content: '';
+                position: fixed;
+                inset: 0;
+                background-image: url("data:image/svg+xml,%3Csvg width='50' height='50' viewBox='0 0 50 50' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M25 2L41.5 11V29L25 38L8.5 29V11Z' fill='none' stroke='%23d4cec2' stroke-width='0.5' opacity='0.5'/%3E%3C/svg%3E");
+                background-size: 50px 50px;
+                pointer-events: none;
+                z-index: 0;
+            }
+
+            body > * {
+                position: relative;
+                z-index: 1;
+            }
+
+        header {
+            background: linear-gradient(135deg,#2f4a75 0%,#1f3a55 100%);
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.15);
+            flex-shrink: 0;
+            z-index: 50;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .menu-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 22px;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 7px;
+            transition: background .2s;
+            line-height: 1;
+        }
+
+            .menu-btn:hover {
+                background: rgba(255,255,255,.1);
+            }
+
+        .logo {
+            color: white;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .badge-admin {
+            background: rgba(255,165,0,.3);
+            color: #ffd78a;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,165,0,.4);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .hbtn {
+            background: rgba(255,255,255,.15);
+            border: none;
+            color: white;
+            padding: 5px 11px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: background .2s;
+            white-space: nowrap;
+        }
+
+            .hbtn:hover {
+                background: rgba(255,255,255,.25);
+            }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 56px;
+            width: 240px;
+            height: calc(100vh - 56px);
+            background: white;
+            border-right: 1px solid #e0d9cc;
+            z-index: 100;
+            transform: translateX(-100%);
+            transition: transform .35s cubic-bezier(.4,0,.2,1);
+            overflow-y: auto;
+            box-shadow: 2px 0 8px rgba(0,0,0,.1);
+        }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+        .sb-head {
+            padding: 14px 18px;
+            border-bottom: 1px solid #e0d9cc;
+            background: #fafaf8;
+        }
+
+            .sb-head h2 {
+                font-size: 14px;
+                font-weight: 700;
+                color: #2f4a75;
+            }
+
+        .sb-item {
+            padding: 12px 18px;
+            cursor: pointer;
+            transition: all .18s;
+            color: #555;
+            font-weight: 500;
+            font-size: 13px;
+            border-left: 3px solid transparent;
+        }
+
+            .sb-item:hover {
+                background: #f5f1e8;
+                color: #2f4a75;
+                border-left-color: #2f4a75;
+                padding-left: 22px;
+            }
+
+        .overlay {
+            position: fixed;
+            top: 56px;
+            left: 0;
+            width: 100%;
+            height: calc(100vh - 56px);
+            background: rgba(0,0,0,0);
+            z-index: 99;
+            opacity: 0;
+            pointer-events: none;
+            transition: all .3s;
+        }
+
+            .overlay.active {
+                background: rgba(0,0,0,.4);
+                opacity: 1;
+                pointer-events: all;
+            }
+
+        .tab-bar {
+            display: flex;
+            background: white;
+            border-bottom: 2px solid #e0d9cc;
+            flex-shrink: 0;
+            overflow-x: auto;
+            z-index: 10;
+        }
+
+            .tab-bar::-webkit-scrollbar {
+                height: 0;
+            }
+
+        .tbtn {
+            padding: 10px 16px;
+            background: none;
+            border: none;
+            color: #888;
+            font-weight: 600;
+            font-size: 12px;
+            cursor: pointer;
+            white-space: nowrap;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+            transition: all .18s;
+        }
+
+            .tbtn.active {
+                color: #2f4a75;
+                border-bottom-color: #2f4a75;
+            }
+
+        .tab-content {
+            display: none;
+        }
+
+            .tab-content.active {
+                display: block;
+            }
+
+        main {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.07);
+            border: 1px solid #e8dfd4;
+        }
+
+            .card h2 {
+                font-size: 16px;
+                font-weight: 700;
+                color: #2f4a75;
+                margin-bottom: 10px;
+            }
+
+            .card h3 {
+                font-size: 13px;
+                font-weight: 700;
+                color: #2f4a75;
+                margin-bottom: 8px;
+            }
+
+        .fg {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+            .fg.full {
+                grid-template-columns: 1fr;
+            }
+
+        label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 3px;
+        }
+
+        input[type=text], input[type=number], input[type=email], input[type=password], select {
+            width: 100%;
+            padding: 7px 10px;
+            border: 1.5px solid #d4cec2;
+            border-radius: 7px;
+            background: #fafaf8;
+            color: #333;
+            font-size: 12px;
+            transition: all .18s;
+        }
+
+            input:focus, select:focus {
+                outline: none;
+                border-color: #2f4a75;
+                background: white;
+                box-shadow: 0 0 0 2px rgba(47,74,117,.12);
+            }
+
+        .btn {
+            padding: 7px 13px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12px;
+            transition: all .18s;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg,#2f4a75 0%,#1f3a55 100%);
+            color: white;
+        }
+
+            .btn-primary:hover {
+                transform: translateY(-1px);
+                box-shadow: 0 3px 10px rgba(47,74,117,.3);
+            }
+
+        .btn-danger {
+            background: linear-gradient(135deg,#e74c3c 0%,#c0392b 100%);
+            color: white;
+        }
+
+            .btn-danger:hover {
+                transform: translateY(-1px);
+            }
+
+        .btn-success {
+            background: linear-gradient(135deg,#27ae60 0%,#1e8449 100%);
+            color: white;
+        }
+
+            .btn-success:hover {
+                transform: translateY(-1px);
+            }
+
+        .btn-warn {
+            background: linear-gradient(135deg,#e67e22 0%,#ca6f1e 100%);
+            color: white;
+        }
+
+            .btn-warn:hover {
+                transform: translateY(-1px);
+            }
+
+        .btn-sec {
+            background: #e8dfd4;
+            color: #555;
+        }
+
+            .btn-sec:hover {
+                background: #ddd5c8;
+            }
+
+        .btn-xs {
+            padding: 4px 8px;
+            font-size: 11px;
+        }
+
+        .btn-sm {
+            padding: 6px 11px;
+            font-size: 12px;
+        }
+
+        .btn-full {
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .btn-grp {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .btn-start-round {
+            background: linear-gradient(135deg,#27ae60,#1e8449);
+            color: white;
+            padding: 9px 18px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .btn-end-round {
+            background: linear-gradient(135deg,#e74c3c,#c0392b);
+            color: white;
+            padding: 9px 18px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .sc {
+            border: 1px solid #e0d9cc;
+            border-radius: 10px;
+            padding: 12px;
+            background: #fafaf8;
+            margin-bottom: 8px;
+        }
+
+            .sc:last-child {
+                margin-bottom: 0;
+            }
+
+        .sc-hd {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .sc-name {
+            font-weight: 700;
+            color: #2f4a75;
+            font-size: 14px;
+        }
+
+        .sc-sub {
+            font-size: 10px;
+            color: #999;
+            margin-top: 2px;
+        }
+
+        .pin-badge {
+            font-family: 'Courier New',monospace;
+            font-size: 18px;
+            font-weight: 700;
+            color: #2f4a75;
+            letter-spacing: 5px;
+            text-align: center;
+            padding: 8px;
+            background: #e8f0fb;
+            border-radius: 7px;
+            margin: 6px 0;
+        }
+
+        .dot {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            margin-right: 4px;
+        }
+
+        .dot-waiting {
+            background: #f39c12;
+        }
+
+        .dot-active {
+            background: #27ae60;
+        }
+
+        .dot-finished {
+            background: #999;
+        }
+
+        .sr {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid #f0ebe0;
+            font-size: 12px;
+        }
+
+            .sr:last-child {
+                border-bottom: none;
+            }
+
+        .sl {
+            color: #777;
+        }
+
+        .sv {
+            color: #2f4a75;
+            font-weight: 600;
+        }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        @media(max-width:680px) {
+            .two-col {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .rc {
+            background: linear-gradient(135deg,#eaf2ff,#ddeeff);
+            border: 1px solid #b8d4f8;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+
+            .rc h3 {
+                color: #1f3a55;
+                margin-bottom: 8px;
+                font-size: 13px;
+            }
+
+        .rc-stats {
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        @media(max-width:480px) {
+            .rc-stats {
+                grid-template-columns: repeat(2,1fr);
+            }
+        }
+
+        .rc-stat {
+            background: white;
+            border-radius: 7px;
+            padding: 7px;
+            text-align: center;
+            border: 1px solid #d4e8ff;
+        }
+
+            .rc-stat .v {
+                font-size: 18px;
+                font-weight: 700;
+                color: #2f4a75;
+            }
+
+            .rc-stat .l {
+                font-size: 9px;
+                color: #888;
+                text-transform: uppercase;
+                letter-spacing: .3px;
+            }
+
+        .bets-pill {
+            border-radius: 7px;
+            padding: 6px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: inline-block;
+        }
+
+        .bets-open-p {
+            background: #e8f8f0;
+            color: #1e8449;
+            border: 1px solid #a9dfbf;
+        }
+
+        .bets-closed-p {
+            background: #fef9e7;
+            color: #d68910;
+            border: 1px solid #f9e79f;
+        }
+
+        .scroll-panel {
+            max-height: 210px;
+            overflow-y: scroll;
+            margin-top: 4px;
+        }
+
+            .scroll-panel::-webkit-scrollbar {
+                width: 4px;
+            }
+
+            .scroll-panel::-webkit-scrollbar-thumb {
+                background: #d4cec2;
+                border-radius: 3px;
+            }
+
+        .up {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 8px;
+            background: #fafaf8;
+            border: 1px solid #e8dfd4;
+            border-radius: 7px;
+            margin-bottom: 4px;
+            cursor: pointer;
+            transition: background .15s;
+        }
+
+            .up:last-child {
+                margin-bottom: 0;
+            }
+
+            .up:hover {
+                background: #f0ebe0;
+            }
+
+        .ua {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg,#2f4a75,#1f3a55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 9px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .un {
+            font-size: 12px;
+            font-weight: 600;
+            color: #333;
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .ub {
+            font-size: 11px;
+            font-weight: 700;
+            color: #27ae60;
+        }
+
+        .online-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #27ae60;
+            flex-shrink: 0;
+        }
+
+        .bid-summary {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+
+        .bid-chip {
+            padding: 3px 9px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .bc-sub {
+            background: #e8f8f0;
+            color: #1e8449;
+            border: 1px solid #a9dfbf;
+        }
+
+        .bc-dft {
+            background: #fef9e7;
+            color: #d68910;
+            border: 1px solid #f9e79f;
+        }
+
+        .bc-non {
+            background: #f5f1e8;
+            color: #999;
+            border: 1px solid #e0d9cc;
+        }
+
+        .bs-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 8px;
+            background: #fafaf8;
+            border: 1px solid #e8dfd4;
+            border-radius: 7px;
+            margin-bottom: 4px;
+            font-size: 11px;
+        }
+
+            .bs-row:last-child {
+                margin-bottom: 0;
+            }
+
+        .bs-name {
+            flex: 1;
+            font-weight: 600;
+            color: #333;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .bs-detail {
+            color: #888;
+            font-size: 10px;
+            flex-shrink: 0;
+        }
+
+        .tx-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 6px;
+            border-bottom: 1px solid #f5f1e8;
+            font-size: 11px;
+        }
+
+            .tx-row:last-child {
+                border-bottom: none;
+            }
+
+        .tx-buy {
+            color: #27ae60;
+            font-weight: 700;
+        }
+
+        .tx-sell {
+            color: #e74c3c;
+            font-weight: 700;
+        }
+
+        .tx-info {
+            flex: 1;
+            color: #555;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .tx-meta {
+            color: #bbb;
+            flex-shrink: 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #f5f1e8;
+        }
+
+        th {
+            padding: 7px 8px;
+            text-align: left;
+            font-size: 10px;
+            font-weight: 700;
+            color: #2f4a75;
+            text-transform: uppercase;
+            letter-spacing: .3px;
+        }
+
+        td {
+            padding: 7px 8px;
+            border-bottom: 1px solid #f0ebe0;
+            font-size: 11px;
+            color: #555;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background: #fafaf8;
+        }
+
+        .chart-wrap {
+            position: relative;
+            height: 220px;
+            margin-top: 8px;
+        }
+
+        .chart-card-wide {
+            background: white;
+            border-radius: 12px;
+            padding: 14px 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.08);
+            border: 1px solid #e8dfd4;
+            margin-bottom: 12px;
+        }
+
+            .chart-card-wide h3 {
+                font-size: 13px;
+                font-weight: 700;
+                color: #2f4a75;
+                margin-bottom: 8px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+        .modal-bd {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.5);
+            z-index: 200;
+            display: none;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 16px;
+            overflow-y: auto;
+        }
+
+            .modal-bd.open {
+                display: flex;
+            }
+
+        .modal {
+            background: white;
+            border-radius: 14px;
+            width: 100%;
+            max-width: 580px;
+            box-shadow: 0 20px 60px rgba(0,0,0,.25);
+            margin: auto;
+        }
+
+        .modal-hd {
+            padding: 13px 16px;
+            border-bottom: 1px solid #e0d9cc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            background: white;
+            z-index: 1;
+            border-radius: 14px 14px 0 0;
+        }
+
+            .modal-hd h2 {
+                font-size: 14px;
+                font-weight: 700;
+                color: #2f4a75;
+            }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #999;
+            line-height: 1;
+            padding: 2px;
+        }
+
+        .modal-body {
+            padding: 14px 16px;
+            max-height: 82vh;
+            overflow-y: auto;
+        }
+
+        .pgv-rounds {
+            display: flex;
+            gap: 4px;
+            overflow-x: auto;
+            padding: 2px 0;
+            margin-bottom: 10px;
+        }
+
+            .pgv-rounds::-webkit-scrollbar {
+                height: 0;
+            }
+
+        .pgv-rbtn {
+            padding: 4px 10px;
+            border: 1.5px solid #d4cec2;
+            border-radius: 20px;
+            background: white;
+            font-size: 11px;
+            font-weight: 600;
+            color: #888;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: all .15s;
+        }
+
+            .pgv-rbtn.active {
+                background: #2f4a75;
+                color: white;
+                border-color: #2f4a75;
+            }
+
+            .pgv-rbtn.past {
+                color: #bbb;
+            }
+
+        .pgv-energy {
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .pgv-ebox {
+            background: #f9f7f3;
+            border: 1px solid #e0d9cc;
+            border-radius: 7px;
+            padding: 8px;
+            text-align: center;
+        }
+
+            .pgv-ebox .v {
+                font-size: 13px;
+                font-weight: 700;
+                color: #2f4a75;
+            }
+
+            .pgv-ebox .l {
+                font-size: 9px;
+                color: #888;
+                margin-top: 2px;
+            }
+
+        .proj-screen {
+            background: #1a1a2e;
+            border-radius: 12px;
+            padding: 18px;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .proj-title {
+            font-size: 18px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 3px;
+            color: #a8d8ff;
+        }
+
+        .proj-sub {
+            font-size: 11px;
+            text-align: center;
+            color: #888;
+            margin-bottom: 14px;
+        }
+
+        .proj-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+            .proj-table th {
+                padding: 7px 9px;
+                font-size: 10px;
+                font-weight: 700;
+                color: #999;
+                text-align: left;
+                border-bottom: 1px solid rgba(255,255,255,.12);
+                text-transform: uppercase;
+            }
+
+            .proj-table td {
+                padding: 7px 9px;
+                font-size: 12px;
+                border-bottom: 1px solid rgba(255,255,255,.06);
+            }
+
+            .proj-table tr:last-child td {
+                border-bottom: none;
+            }
+
+        .proj-market {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255,255,255,.1);
+        }
+
+        .proj-mstat {
+            text-align: center;
+        }
+
+            .proj-mstat .v {
+                font-size: 16px;
+                font-weight: 700;
+                color: #a8d8ff;
+            }
+
+            .proj-mstat .l {
+                font-size: 9px;
+                color: #888;
+                margin-top: 2px;
+            }
+
+        .proj-rd {
+            margin-top: 12px;
+        }
+
+            .proj-rd h3 {
+                font-size: 11px;
+                color: #888;
+                margin-bottom: 6px;
+                text-transform: uppercase;
+                letter-spacing: .5px;
+            }
+
+            .proj-rd table th {
+                padding: 5px 7px;
+                font-size: 9px;
+            }
+
+            .proj-rd table td {
+                padding: 5px 7px;
+                font-size: 11px;
+            }
+
+        .c-pos {
+            color: #7effc0;
+            font-weight: 700;
+        }
+
+        .c-neg {
+            color: #ff8080;
+            font-weight: 700;
+        }
+
+        .c-blue {
+            color: #a8d8ff;
+            font-weight: 700;
+        }
+
+        .c-white {
+            color: white;
+            font-weight: 600;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 14px;
+            right: 14px;
+            background: #2f4a75;
+            color: white;
+            padding: 8px 13px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            z-index: 500;
+            opacity: 0;
+            transform: translateY(6px);
+            transition: all .22s;
+            pointer-events: none;
+        }
+
+            .toast.show {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #d4cec2;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-left">
+            <button class="menu-btn" id="menuBtn">☰</button>
+            <span class="logo">Pavadinimas</span>
+            <span class="badge-admin">ADMIN</span>
+        </div>
+        <div class="header-right">
+            <button class="hbtn" onclick="logout()">Atsijungti</button>
+        </div>
+    </header>
+
+    <div class="sidebar" id="sidebar">
+        <div class="sb-head"><h2>Navigacija</h2></div>
+        <div class="sb-item" onclick="nav('/pages/admin.html')">Administravimas</div>
+        <div class="sb-item" onclick="nav('/pages/join.html')">Prisijungimas</div>
+        <div class="sb-item" onclick="nav('/pages/help.html')">Žinynas</div>
+        <div class="sb-item" onclick="nav('/pages/settings.html')">Parinktys</div>
+    </div>
+    <div class="overlay" id="overlay"></div>
+
+    <div class="tab-bar">
+        <button class="tbtn active" onclick="switchTab('create',this)">➕ Nauja</button>
+        <button class="tbtn" onclick="switchTab('active',this)">▶ Aktyvios</button>
+        <button class="tbtn" id="manageTabBtn" onclick="switchTab('manage',this)" style="display:none">Valdymas</button>
+        <button class="tbtn" onclick="switchTab('previous',this)">Ankstesnės</button>
+    </div>
+
+    <main>
+        <!-- CREATE TAB -->
+        <div id="create" class="tab-content active">
+            <div class="card">
+                <h2>Sukurti naują sesiją</h2>
+                <div class="fg full"><div><label>Žaidimo pavadinimas</label><input type="text" id="gameName" placeholder="pvz. Lt. Market 2026"></div></div>
+                <div class="fg">
+                    <div><label>Pradžios diena</label><input type="number" id="startDay" value="1" min="1"></div>
+                    <div><label>Trukmė dienomis</label><input type="number" id="numRounds" value="5" min="1" max="20"></div>
+                </div>
+
+                <h3 style="font-size:13px; margin-top:12px; margin-bottom:8px;">Rinkos botų parametrai</h3>
+                <div class="fg">
+                    <div><label>Bazinė paklausa (MW)</label><input type="number" id="baseDemandMw" value="400" min="0" step="10"></div>
+                    <div><label>Maksimali paklausa (MW)</label><input type="number" id="maxDemandMw" value="800" min="0" step="10"></div>
+                </div>
+                <div class="fg">
+                    <div><label>Maks. vėjo galia (MW)</label><input type="number" id="maxWindMw" value="500" min="0" step="10"></div>
+                    <div><label>Maks. saulės galia (MW)</label><input type="number" id="maxSolarMw" value="400" min="0" step="10"></div>
+                </div>
+                <div class="fg">
+                    <div><label>Prognozės paklaida (0.00-1.00)</label><input type="number" id="forecastErrorMargin" value="0.15" min="0" max="1" step="0.01"></div>
+                    <div></div>
+                </div>
+
+                <h3 style="font-size:13px; margin-top:12px; margin-bottom:8px;">Komandų pradinės pozicijos</h3>
+                <div class="fg">
+                    <div><label>Pradinis biudžetas (€)</label><input type="number" id="startBudget" value="10000" min="0" step="100"></div>
+                    <div><label>Pradinė baterijos energija (MWh)</label><input type="number" id="batteryInitialMwh" value="50" min="0" step="5"></div>
+                </div>
+
+                <h3 style="font-size:13px; margin-top:12px; margin-bottom:8px;">Baterijos ir fiziniai apribojimai</h3>
+                <div class="fg">
+                    <div><label>Maks. baterijos talpa (MWh)</label><input type="number" id="batteryMaxMwh" value="200" min="1" step="10"></div>
+                    <div><label>Galia (MW)</label><input type="number" id="bandwidth" value="50" min="1" step="5"></div>
+                </div>
+                <div class="fg">
+                    <div><label>Įkrovimo efektyvumas (0.01-1.00)</label><input type="number" id="batteryEfficiencyCharge" value="1" min="0.01" max="1" step="0.01"></div>
+                    <div><label>Iškrovimo efektyvumas (0.01-1.00)</label><input type="number" id="batteryEfficiencyDischarge" value="1" min="0.01" max="1" step="0.01"></div>
+                </div>
+
+                <h3 style="font-size:13px; margin-top:12px; margin-bottom:8px;">Baudos ir taisyklės</h3>
+                <div class="fg">
+                    <div><label>Baudos kaina (€/MWh)</label><input type="number" id="penaltyPrice" value="150" min="0" step="10"></div>
+                    <div><label>Baudos koeficientas k</label><input type="number" id="penaltyK" value="0.5" min="0" step="0.1"></div>
+                </div>
+                <div class="fg">
+                    <div><label>Baudos koeficientas b</label><input type="number" id="penaltyB" value="5" min="0" step="1"></div>
+                    <div><label><input type="checkbox" id="proRataEnabled" style="width:auto; margin-right:6px;"> Pro-Rata įjungta</label></div>
+                </div>
+
+                <button class="btn btn-primary btn-full" onclick="createSession()">Sukurti sesiją</button>
+            </div>
+        </div>
+
+        <!-- ACTIVE LIST -->
+        <div id="active" class="tab-content"><div id="activeList"></div></div>
+
+        <!-- MANAGE -->
+        <div id="manage" class="tab-content"><div id="manageContent"></div></div>
+
+        <!-- PREVIOUS -->
+        <div id="previous" class="tab-content"><div id="previousList"></div></div>
+    </main>
+
+    <!-- INTERIM RESULTS MODAL -->
+    <div class="modal-bd" id="projectorModal">
+        <div class="modal" style="max-width:660px;">
+            <div class="modal-hd">
+                <h2>Tarpiniai rezultatai </h2>
+                <button class="modal-close" onclick="closeModal('projectorModal')">×</button>
+            </div>
+            <div class="modal-body" id="projectorBody"></div>
+        </div>
+    </div>
+
+    <!-- PLAYER GAME VIEW MODAL -->
+    <div class="modal-bd" id="playerModal">
+        <div class="modal">
+            <div class="modal-hd">
+                <h2 id="playerModalTitle">Žaidėjo ekranas</h2>
+                <button class="modal-close" onclick="closeModal('playerModal')">×</button>
+            </div>
+            <div class="modal-body" id="playerModalBody"></div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="../js/config.js"></script>
+    <script src="../js/api.js"></script>
+    <script>
+        // ── STATE ──────────────────────────────────────
+        let selectedRound = null;
+        let sessions = [], prevSessions = [], activeSessionId = null;
+
+        function saveState() {
+            // Local persistence is now handled by the Backend.
+            // We just trigger renders here.
+            renderActiveSessions();
+            renderPreviousSessions();
+        }
+
+        async function loadState() {
+            try {
+                const results = await API.Sessions.getMy();
+                // Map backend fields to frontend UI expectations
+                const mapSession = s => {
+                    const latestRound = s.rounds && s.rounds.length ? s.rounds[s.rounds.length - 1] : null;
+                    const roundStatus = latestRound ? latestRound.status : null; // 'bidding' or 'calculated'
+                    const betsOpen = roundStatus === 'bidding';
+
+                    return {
+                        ...s,
+                        pin: s.join_code,
+                        gameName: s.game_name,
+                        numRounds: s.duration_days,
+                        currentRound: s.current_round,
+                        currentDay: s.current_day,
+                        marketPrice: s.market_price || 0,
+                        demand: s.demand || 0,
+                        weather: s.weather || '',
+                        createdAt: new Date(s.created_at).toLocaleString('lt-LT', { dateStyle: 'short', timeStyle: 'short' }),
+                        teams: s.teams || [],
+                        transactions: s.transactions || [],
+                        roundStatus: roundStatus,
+                        betsOpen: betsOpen,
+                        round_id: latestRound ? latestRound.id : null
+                    };
+                };
+                /*
+                */
+                sessions = results.filter(s => s.status !== 'finished').map(mapSession);
+                prevSessions = results.filter(s => s.status === 'finished').map(mapSession);
+
+                // Initialize real-time updates
+                sessions.forEach(s => startAdminWS(s.id));
+                startAutoRefresh();
+                saveState();
+            } catch (e) {
+                console.error('Failed to load sessions:', e);
+                toast('Klaida užkraunant duomenis');
+            }
+        }
+
+        let adminWS = {};
+        function startAdminWS(sessionId) {
+            if (adminWS[sessionId]) return;
+            try {
+                adminWS[sessionId] = window.WS.open(sessionId, {
+                    onMessage: async (data) => {
+                        console.log('[AdminWS] Message:', data);
+
+                        if (data.event === 'TEAM_JOINED') {
+                            // New team joined - refresh teams list
+                            await loadState();
+                            if (activeSessionId === sessionId) {
+                                refreshTeamsList();
+                            }
+                        }
+                        else if (data.event === 'BID_SUBMITTED') {
+                            // Update bids without full refresh
+                            if (activeSessionId === sessionId) {
+                                updateBidStatus(data.user_id, data.bids);
+                            }
+                        }
+                        else if (data.event === 'ROUND_CALCULATED') {
+                            console.log('[AdminWS] Round calculated:', data);
+                            if (activeSessionId === sessionId) {
+                                await refreshRoundData(data.round_id);
+                                await refreshTeamBalancesAfterRound(sessionId);
+                                toast(`Raundas ${data.round_id} apskaičiuotas!`);
+                            }
+                            await loadState();
+                            if (activeSessionId === sessionId) {
+                                renderManage();
+                            }
+                        }
+                        else if (data.event === 'NEW_ROUND') {
+                            toast(`Prasideda naujas raundas!`);
+                            if (activeSessionId === sessionId) {
+                                await refreshRoundData(data.round_id);
+                            }
+                        }
+                    }
+                });
+            } catch (e) { console.error('WS failed', e); }
+        }
+        async function refreshAllTeamBalances(sessionId) {
+            try {
+                // Get fresh standings from backend
+                const standings = await API.Sessions.getStandings(sessionId);
+                if (standings && standings.standings) {
+                    const s = sessions.find(x => x.id === sessionId);
+                    if (s) {
+                        for (const standing of standings.standings) {
+                            const team = s.teams.find(t => t.id === standing.user_id);
+                            if (team) {
+                                team.balance = standing.total_profit;
+                                if (standing.round_history) {
+                                    team.roundHistory = standing.round_history;
+                                }
+                            }
+                        }
+                        // Force full refresh of manage view to show updated balances
+                        renderManage();
+                    }
+                }
+            } catch (e) {
+                console.warn('Failed to refresh balances:', e);
+            }
+        }
+        // Helper functions for partial updates
+        function refreshTeamsList() {
+            if (!activeSessionId) return;
+            const s = sessions.find(x => x.id === activeSessionId);
+            if (!s) return;
+
+            // Update only the teams card
+            const teamsCard = document.querySelector('#manageContent .card:first-of-type + .card');
+            if (teamsCard) {
+                const bs = calcBidStatus(s);
+                const teamsHtml = s.teams.map(t => {
+                    const bid = getCurrentBid(t, s.currentRound);
+                    const st = bid ? (bid.submitted ? 'submitted' : 'draft') : 'none';
+                    const statusIcon = { submitted: '✅', draft: '✏️', none: '⏳' }[st];
+                    const statusText = { submitted: 'Pateikta', draft: 'Redaguoja', none: 'Laukia' }[st];
+                    const statusColor = { submitted: '#27ae60', draft: '#f39c12', none: '#999' }[st];
+                    const detail = bid ? `${bid.price.toFixed(2)}€ · ${bid.mw}MW` : '—';
+
+                    return `
+        <div class="up" onclick="openPlayerModal(${s.id},'${t.id}')" style="display:flex; align-items:center; gap:10px; padding:10px 12px; margin-bottom:6px; background:#fafaf8; border-radius:8px; border:1px solid #e8dfd4; cursor:pointer;">
+            <div class="ua" style="flex-shrink:0;">${t.name.slice(0, 2).toUpperCase()}</div>
+            <div style="flex:2; min-width:0;">
+                <div style="font-weight:700; color:#2f4a75; font-size:13px;">${escapeHtml(t.name)}</div>
+                <div style="font-size:10px; color:#888;">Balansas: €${(t.balance || 0).toLocaleString()}</div>
+            </div>
+            <div style="flex:1; text-align:right;">
+                <div style="font-size:11px; font-weight:600; color:${statusColor};">${statusIcon} ${statusText}</div>
+                <div style="font-size:10px; color:#2f4a75;">${detail}</div>
+            </div>
+            <div style="flex-shrink:0; width:8px; height:8px; border-radius:50%; background:${statusColor};"></div>
+        </div>
+    `;
+                }).join('');
+
+                const summaryHtml = `
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="margin-bottom:0;">👥 Komandos ir statymų būsena</h3>
+        <div class="bid-summary" style="margin-bottom:0;">
+            <span class="bid-chip bc-sub">✅ Pateikė: ${bs.submitted}</span>
+            <span class="bid-chip bc-dft">✏️ Redaguoja: ${bs.draft}</span>
+        </div>
+    </div>
+    <div class="scroll-panel" style="max-height:300px;">
+        ${teamsHtml}
+    </div>
+`;
+
+                teamsCard.innerHTML = summaryHtml;
+            }
+        }
+
+        function updateBidStatus(userId, newBids) {
+            const s = sessions.find(x => x.id === activeSessionId);
+            if (!s) return;
+
+            const team = s.teams.find(t => t.id === userId);
+            if (team) {
+                if (!team.bids) team.bids = [];
+
+                // Remove old bids for current round
+                team.bids = team.bids.filter(b => b.round !== s.currentRound);
+
+                // Add new bids - these are submitted bids
+                if (newBids && newBids.length) {
+                    newBids.forEach(bid => {
+                        team.bids.push({
+                            round: s.currentRound,
+                            hour: bid.hour,
+                            price: bid.price,
+                            volume_mwh: bid.volume_mwh,
+                            bid_type: bid.bid_type,
+                            submitted: true
+                        });
+                    });
+                } else {
+                }
+                team.bidRows = team.bidRows || {};
+                const newBidRows = Array(24).fill(null).map(() => []);
+                if (newBids && newBids.length) {
+                    newBids.forEach(bid => {
+                        if (bid.hour !== undefined && bid.price && bid.volume_mwh) {
+                            newBidRows[bid.hour].push({
+                                price: bid.price,
+                                mw: bid.volume_mwh,
+                                type: bid.bid_type ? 'buy' : 'sell'
+                            });
+                        }
+                    });
+                }
+                team.bidRows[s.currentRound] = newBidRows;
+
+                // Force refresh the manage view
+                renderManage();
+
+                if (newBids && newBids.length) {
+                    toast(`${team.name} pateikė pasiūlymus!`);
+                }
+            }
+        }
+        async function refreshTeamBalancesAfterRound(sessionId) {
+            try {
+                // Reload the entire session to get fresh data
+                const freshResults = await API.Sessions.getMy();
+                const freshSession = freshResults.find(s => s.id === sessionId);
+
+                if (freshSession) {
+                    // Update the teams in our sessions array
+                    const s = sessions.find(x => x.id === sessionId);
+                    if (s) {
+                        // Update team balances from fresh data
+                        if (freshSession.teams) {
+                            s.teams = freshSession.teams.map(freshTeam => {
+                                const existingTeam = s.teams.find(t => t.id === freshTeam.id);
+                                return {
+                                    ...existingTeam,
+                                    ...freshTeam,
+                                    balance: freshTeam.balance || existingTeam?.balance || 0,
+                                    roundHistory: freshTeam.round_history || existingTeam?.roundHistory || []
+                                };
+                            });
+                        }
+                    }
+                }
+                renderManage();
+            } catch (e) {
+                console.warn('Failed to refresh team balances after round:', e);
+            }
+        }
+        function refreshBidsList() {
+            const s = sessions.find(x => x.id === activeSessionId);
+            if (!s) return;
+
+            const recentBidsDiv = document.querySelector('#manageContent .card:last-child .scroll-panel');
+            if (recentBidsDiv) {
+                recentBidsDiv.innerHTML = buildRecentBidsList(s);
+            }
+        }
+        async function refreshRoundData(roundId) {
+            const s = sessions.find(x => x.id === activeSessionId);
+            if (!s) return;
+
+            try {
+                const results = await API.Admin.getResults(s.id, roundId);
+                if (results && results.market_clearing) {
+                    if (!s.marketPrices) s.marketPrices = {};
+                    s.marketPrices[results.round_number] = results.market_clearing.map(mc => mc.clearing_price);
+
+                    if (selectedRound === results.round_number || (!selectedRound && s.currentRound === results.round_number)) {
+                        renderAdminChart(s);
+                    }
+
+                    // Update team balances from player_results
+                    if (results.player_results && results.player_results.length) {
+                        for (const playerResult of results.player_results) {
+                            const team = s.teams.find(t => t.id === playerResult.player_id);
+                            if (team) {
+                                team.balance = playerResult.cumulative_profit || playerResult.round_profit;
+                                if (playerResult.round_history) {
+                                    team.roundHistory = playerResult.round_history;
+                                }
+                            }
+                        }
+                    }
+
+                    refreshTeamsList();
+                    toast(`Raundas ${results.round_number} rezultatai atnaujinti!`);
+                }
+            } catch (e) {
+                console.warn('Failed to refresh round data:', e);
+            }
+        }
+        let refreshInterval = null;
+
+        function startAutoRefresh() {
+            if (refreshInterval) clearInterval(refreshInterval);
+            refreshInterval = setInterval(async () => {
+                if (activeSessionId) {
+                    // Silently refresh data without showing loading indicators
+                    try {
+                        const results = await API.Sessions.getMy();
+                        const mapSession = s => {
+                            const latestRound = s.rounds && s.rounds.length ? s.rounds[s.rounds.length - 1] : null;
+                            const roundStatus = latestRound ? latestRound.status : null;
+                            const betsOpen = roundStatus === 'bidding';
+                            return {
+                                ...s,
+                                pin: s.join_code,
+                                gameName: s.game_name,
+                                numRounds: s.duration_days,
+                                currentRound: s.current_round,
+                                currentDay: s.current_day,
+                                marketPrice: s.market_price || 0,
+                                demand: s.demand || 0,
+                                weather: s.weather || '',
+                                createdAt: new Date(s.created_at).toLocaleString('lt-LT', { dateStyle: 'short', timeStyle: 'short' }),
+                                teams: s.teams || [],
+                                transactions: s.transactions || [],
+                                roundStatus: roundStatus,
+                                betsOpen: betsOpen,
+                                round_id: latestRound ? latestRound.id : null
+                            };
+                        };
+                        const newSessions = results.filter(s => s.status !== 'finished').map(mapSession);
+                        const newPrevSessions = results.filter(s => s.status === 'finished').map(mapSession);
+
+                        // Update sessions quietly
+                        sessions = newSessions;
+                        prevSessions = newPrevSessions;
+
+                        // If viewing a session, update the display
+                        if (activeSessionId) {
+                            const currentSession = sessions.find(s => s.id === activeSessionId);
+                            if (currentSession) {
+                                renderManage();
+                            }
+                        }
+                        renderActiveSessions();
+                        renderPreviousSessions();
+                    } catch (e) {
+                        console.warn('Auto-refresh failed:', e);
+                    }
+                }
+            }, 10000); // Refresh every 10 seconds
+        }
+
+        function stopAutoRefresh() {
+            if (refreshInterval) {
+                clearInterval(refreshInterval);
+                refreshInterval = null;
+            }
+        }
+        // ── SIDEBAR ────────────────────────────────────
+        const menuBtn = document.getElementById('menuBtn'), sidebar = document.getElementById('sidebar'), overlay = document.getElementById('overlay');
+        menuBtn.addEventListener('click', e => { e.stopPropagation(); sidebar.classList.toggle('active'); overlay.classList.toggle('active'); });
+        overlay.addEventListener('click', () => closeSidebar());
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeSidebar(); closeAllModals(); } });
+        document.querySelectorAll('.sb-item').forEach(i => i.addEventListener('click', closeSidebar));
+        function closeSidebar() { sidebar.classList.remove('active'); overlay.classList.remove('active'); }
+
+        // ── TABS ───────────────────────────────────────
+        function switchTab(name, el) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tbtn').forEach(b => b.classList.remove('active'));
+            document.getElementById(name).classList.add('active');
+            if (el) el.classList.add('active');
+        }
+
+        async function createSession() {
+            const gn = document.getElementById('gameName').value.trim();
+            if (!gn) { toast('Įveskite žaidimo pavadinimą'); return; }
+
+            const payload = {
+                gameName: gn,
+                startDay: +document.getElementById('startDay').value || 1,
+                duration_days: +document.getElementById('numRounds').value || 5,
+                base_demand_mw: +document.getElementById('baseDemandMw').value || 400,
+                max_demand_mw: +document.getElementById('maxDemandMw').value || 800,
+                max_wind_mw: +document.getElementById('maxWindMw').value || 500,
+                max_solar_mw: +document.getElementById('maxSolarMw').value || 400,
+                forecast_error_margin: +document.getElementById('forecastErrorMargin').value || 0.15,
+                start_budget: +document.getElementById('startBudget').value || 10000,
+                battery_initial_mwh: +document.getElementById('batteryInitialMwh').value || 50,
+                battery_max_mwh: +document.getElementById('batteryMaxMwh').value || 200,
+                bandwidth: +document.getElementById('bandwidth').value || 50,
+                battery_efficiency_charge: +document.getElementById('batteryEfficiencyCharge').value || 0.9,
+                battery_efficiency_discharge: +document.getElementById('batteryEfficiencyDischarge').value || 0.9,
+                penalty_price: +document.getElementById('penaltyPrice').value || 150,
+                penalty_k: +document.getElementById('penaltyK').value || 0.5,
+                penalty_b: +document.getElementById('penaltyB').value || 5,
+                pro_rata_enabled: document.getElementById('proRataEnabled').checked
+            };
+
+            try {
+                const newSession = await API.Sessions.create(payload);
+                toast('Sesija sukurta! PIN: ' + newSession.join_code);
+                // Clear form or keep as is? Optional reset
+                // document.getElementById('gameName').value = '';
+                await loadState();
+                switchTab('active', document.querySelectorAll('.tbtn')[1]);
+            } catch (err) {
+                toast('Klaida kūrant sesiją: ' + err.message);
+            }
+        }
+        // ── ACTIVE LIST ────────────────────────────────
+        function renderActiveSessions() {
+            const el = document.getElementById('activeList');
+            if (!sessions.length) { el.innerHTML = '<div class="card" style="text-align:center;color:#999;padding:24px;">Nėra aktyvių sesijų</div>'; return; }
+            el.innerHTML = sessions.map(s => `
+                            <div class="sc">
+                              <div class="sc-hd"><div><div class="sc-name">${escapeHtml(s.gameName)}</div><div class="sc-sub"><span class="dot dot-${s.status}"></span>${statusLabel(s.status)} · ${s.createdAt}</div></div><div style="font-size:11px;color:#888;">R${s.currentRound}/${s.numRounds}</div></div>
+                              <div class="pin-badge">${s.pin}</div>
+                              <div class="sr"><span class="sl">Komandos</span><span class="sv">${s.teams.length}</span></div>
+                              <div class="sr"><span class="sl">Diena</span><span class="sv">${s.currentDay}</span></div>
+                              <div class="btn-grp">
+                                ${s.status === 'waiting' ? `<button class="btn btn-success btn-sm" onclick="startSession(${s.id})">Pradėti</button>` : ''}
+                                ${s.status === 'active' ? `<button class="btn btn-primary btn-sm" onclick="openManage(${s.id})">Valdyti</button>` : ''}
+                                <button class="btn btn-sec btn-sm" onclick="openManage(${s.id})">Peržiūrėti</button>
+                                <button class="btn btn-danger btn-sm" onclick="archiveSession(${s.id})">Archyvuoti</button>
+                              </div>
+                            </div>`).join('');
+        }
+        // ── MANAGE ─────────────────────────────────────
+        function switchAdminRound(round) {
+            selectedRound = round;
+            renderManage();
+        }
+        function openManage(id) {
+            activeSessionId = id;
+            selectedRound = null;
+            document.getElementById('manageTabBtn').style.display = '';
+            switchTab('manage', document.getElementById('manageTabBtn'));
+            renderManage();
+        }
+        function buildRecentBidsList(session) {
+            // Collect all bids from all teams
+            const allBids = [];
+
+            session.teams.forEach(team => {
+                // Get bids from bidRows structure
+                if (team.bidRows) {
+                    Object.keys(team.bidRows).forEach(roundNum => {
+                        const round = parseInt(roundNum);
+                        const rows = team.bidRows[roundNum];
+                        if (rows && Array.isArray(rows)) {
+                            rows.forEach((hourBids, hour) => {
+                                if (hourBids && hourBids.length) {
+                                    hourBids.forEach((bid, bidIndex) => {
+                                        if (bid && bid.price && bid.mw) {
+                                            allBids.push({
+                                                teamName: team.name,
+                                                teamId: team.id,
+                                                round: round,
+                                                hour: hour,
+                                                price: bid.price,
+                                                mw: bid.mw,
+                                                type: bid.type,
+                                                bidNumber: bidIndex + 1,
+                                                timestamp: new Date()
+                                            });
+                                        }
+                                    });
+                                }
+                            });
+                        }
+                    });
+                }
+
+                // Also check bids array as fallback
+                if (team.bids && team.bids.length) {
+                    team.bids.forEach((bid, bidIndex) => {
+                        if (bid && bid.price && (bid.volume_mwh || bid.mw)) {
+                            // Check if this bid is already in allBids to avoid duplicates
+                            const isDuplicate = allBids.some(b =>
+                                b.teamId === team.id &&
+                                b.round === bid.round &&
+                                b.hour === bid.hour &&
+                                b.price === bid.price &&
+                                b.mw === (bid.volume_mwh || bid.mw)
+                            );
+
+                            if (!isDuplicate) {
+                                allBids.push({
+                                    teamName: team.name,
+                                    teamId: team.id,
+                                    round: bid.round,
+                                    hour: bid.hour,
+                                    price: bid.price,
+                                    mw: bid.volume_mwh || bid.mw,
+                                    type: bid.bid_type ? 'buy' : 'sell',
+                                    bidNumber: bidIndex + 1,
+                                    timestamp: new Date()
+                                });
+                            }
+                        }
+                    });
+                }
+            });
+
+            // Sort by round (descending), then hour (descending), then bid number
+            allBids.sort((a, b) => {
+                if (a.round !== b.round) return b.round - a.round;
+                if (a.hour !== b.hour) return b.hour - a.hour;
+                return a.bidNumber - b.bidNumber;
+            });
+
+            // Take only the most recent 15 bids
+            const recentBids = allBids.slice(0, 15);
+
+            if (recentBids.length === 0) {
+                return '<p style="color:#bbb;font-size:12px;text-align:center;padding:10px;">Nėra pasiūlymų</p>';
+            }
+
+            return recentBids.map(bid => `
+        <div class="tx-row" style="cursor:pointer; display:flex; justify-content:space-between; align-items:center; padding:8px 10px; margin-bottom:6px; background:#fafaf8; border-radius:8px; border:1px solid #e8dfd4; transition:all .2s;" 
+             onclick="openPlayerModal(${session.id},'${bid.teamId}')"
+             onmouseover="this.style.backgroundColor='#f0ebe0'"
+             onmouseout="this.style.backgroundColor='#fafaf8'">
+            
+            <!-- Team and time info -->
+            <div style="flex:2; min-width:100px;">
+                <div style="font-weight:700; color:#2f4a75; font-size:12px;">${escapeHtml(bid.teamName)}</div>
+                <div style="font-size:9px; color:#888;">D${bid.round} · ${String(bid.hour).padStart(2, '0')}:00</div>
+                <div style="font-size:8px; color:#bbb;">Pasiūlymas #${bid.bidNumber}</div>
+            </div>
+            
+            <!-- Price and Amount side by side -->
+            <div style="flex:3; display:flex; gap:12px; justify-content:flex-end;">
+                <div style="text-align:center;">
+                    <div style="font-size:9px; color:#888;">Kaina</div>
+                    <div style="font-weight:700; color:#2f4a75; font-size:13px;">${bid.price.toFixed(2)} €</div>
+                </div>
+                <div style="text-align:center;">
+                    <div style="font-size:9px; color:#888;">Kiekis</div>
+                    <div style="font-weight:700; font-size:13px; ${bid.type === 'buy' ? 'color:#27ae60' : 'color:#e74c3c'}">${bid.mw} MW</div>
+                </div>
+                <div style="text-align:center;">
+                    <div style="font-size:9px; color:#888;">Tipas</div>
+                    <div style="font-weight:700; font-size:12px; ${bid.type === 'buy' ? 'color:#27ae60' : 'color:#e74c3c'}">
+                        ${bid.type === 'buy' ? 'Pirkimas' : 'Pardavimas'}
+                    </div>
+                </div>
+            </div>
+        </div>
+    `).join('');
+        }
+        function renderManage() {
+            const s = sessions.find(x => x.id === activeSessionId);
+            if (!s) { document.getElementById('manageContent').innerHTML = '<div class="card" style="text-align:center;color:#999;">Sesija nerasta</div>'; return; }
+            const bs = calcBidStatus(s);
+            const isActive = s.status === 'active';
+            const currentRound = selectedRound || s.currentRound || 1;
+
+            const roundNavHTML = `
+                            <div class="pgv-rounds">
+                              ${Array.from({ length: s.numRounds }, (_, i) => i + 1).map(r => `
+                                <button
+                                  class="pgv-rbtn ${r === currentRound ? 'active' : ''} ${r < s.currentRound ? 'past' : ''}"
+                                  onclick="switchAdminRound(${r})">
+                                  ${r < s.currentRound ? '🔒 ' : ''}D${r}
+                                </button>
+                              `).join('')}
+                            </div>
+                          `;
+
+            document.getElementById('manageContent').innerHTML = `
+                            ${roundNavHTML}
+                            <div class="chart-card-wide">
+                              <h3>Rinkos kainos — Diena ${currentRound} (24 val.)
+                                <span style="font-size:10px;font-weight:500;color:#aaa;">Spustelėkite ant valandos · kiekviena linija = komanda</span>
+                              </h3>
+                              <div class="chart-wrap"><canvas id="adminChart"></canvas></div>
+                            </div>
+                            <div class="card">
+                              <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;gap:8px;">
+                                <div>
+                                  <h2 style="margin-bottom:2px;">${escapeHtml(s.gameName)}<strong style="font-family:monospace;letter-spacing:2px;">  ${s.pin}</strong></h2> 
+                                </div>
+                                <button class="btn btn-warn btn-sm" style="flex-shrink:0;align-self:flex-start;" onclick="addExtraRound(${s.id})" title="Pridėti papildomą raundą">➕ Papild. raundas</button>
+                              </div>
+                              <div class="rc">
+                                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                                  <h3 style="margin-bottom:0;">Raundo valdymas</h3>
+                                  <div style="display:flex; gap:8px;">
+                                    <button class="btn btn-primary btn-sm" onclick="validateAllBids()" style="font-size:11px;">Tikrinti pasiūlymus</button>
+                                    <button class="btn btn-primary btn-sm" onclick="openProjector()" style="font-size:11px;">Tarpiniai rezultatai</button>
+                                </div>
+                                </div>
+                                <div class="rc-stats">
+                                  <div class="rc-stat"><div class="v">${s.currentRound || '—'}</div><div class="l">Diena</div></div>
+                                  <div class="rc-stat"><div class="v">${s.numRounds}</div><div class="l">Iš viso</div></div>
+                                  <div class="rc-stat"><div class="v">${s.teams.length}</div><div class="l">Komandos</div></div>
+                                </div>
+                                <div><span class="bets-pill ${s.betsOpen ? 'bets-open-p' : 'bets-closed-p'}">${s.betsOpen ? '✅ Statymai atidaryti' : '🔒 Statymai uždaryti'}</span></div>
+                                <div class="btn-grp" style="margin-top:10px;">
+                                  ${(s.status === 'waiting' || s.status === 'pending') ? `<button class="btn btn-success btn-lg btn-full" onclick="startSession(${s.id})" style="margin-bottom:12px;font-size:16px;">▶ Pradėti žaidimą</button>` : ''}
+                                  ${s.status === 'active' && (!s.roundStatus || s.roundStatus === 'calculated') ?
+                                                    `<button class="btn btn-start-round" onclick="goToNextRound(${s.id})" ${s.currentRound >= s.numRounds ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : ''}>
+                                      ▶ Kitas raundas ${s.currentRound >= s.numRounds ? '(nėra) - pridėkite papildomą' : ''}
+                                    </button>` : ''}
+                                  ${s.status === 'active' && s.roundStatus === 'bidding' ? `<button class="btn btn-end-round" onclick="endRound(${s.id})">Baigti raundą</button>` : ''}
+                                </div>
+                              </div>
+                            </div>
+                           
+                            <div class="card">
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                                    <h3 style="margin-bottom:0;">👥 Komandos ir statymų būsena</h3>
+                                    <div class="bid-summary" style="margin-bottom:0;">
+                                        <span class="bid-chip bc-sub">✅ Pateikė: ${bs.submitted}</span>
+                                        <span class="bid-chip bc-dft">✏️ Redaguoja: ${bs.draft}</span>
+                                    </div>
+                                </div>
+                                <div class="scroll-panel" style="max-height:300px;">
+                                    ${s.teams.length ? s.teams.map(t => {
+                                        const bid = getCurrentBid(t, s.currentRound);
+                                        const st = bid ? (bid.submitted ? 'submitted' : 'draft') : 'none';
+                                        const statusIcon = { submitted: '✅', draft: '✏️', none: '⏳' }[st];
+                                        const statusText = { submitted: 'Pateikta', draft: 'Redaguoja', none: 'Laukia' }[st];
+                                        const statusColor = { submitted: '#27ae60', draft: '#f39c12', none: '#999' }[st];
+                                        const detail = bid ? `${bid.price.toFixed(2)}€ · ${bid.mw}MW` : '—';
+
+                                        return `
+                                            <div class="up" onclick="openPlayerModal(${s.id},'${t.id}')" style="display:flex; align-items:center; gap:10px; padding:10px 12px; margin-bottom:6px; background:#fafaf8; border-radius:8px; border:1px solid #e8dfd4; cursor:pointer;">
+                                                <div class="ua" style="flex-shrink:0;">${t.name.slice(0, 2).toUpperCase()}</div>
+                                                <div style="flex:2; min-width:0;">
+                                                    <div style="font-weight:700; color:#2f4a75; font-size:13px;">${escapeHtml(t.name)}</div>
+                                                    <div style="font-size:10px; color:#888;">Balansas: €${(t.balance || 0).toLocaleString()}</div>
+                                                </div>
+                                                <div style="flex:1; text-align:right;">
+                                                    <div style="font-size:11px; font-weight:600; color:${statusColor};">${statusIcon} ${statusText}</div>
+                                                    <div style="font-size:10px; color:#2f4a75;">${detail}</div>
+                                                </div>
+                                                <div style="flex-shrink:0; width:8px; height:8px; border-radius:50%; background:${statusColor};"></div>
+                                            </div>
+                                        `;
+                                    }).join('') : '<p style="color:#bbb;font-size:12px;text-align:center;padding:10px;">Nėra komandų</p>'}
+                                </div>
+                            </div>
+
+                            <div class="card">
+                              <h3> Neseni pasiūlymai</h3>
+                              <div class="scroll-panel" style="height:210px; overflow-y: auto;">
+                                ${buildRecentBidsList(s)}
+                              </div>
+                            </div>
+                            <div class="card" style="border-left:4px solid #e74c3c;">
+                              <h3 style="color:#e74c3c;">Sesijos valdymas</h3>
+                              <div class="btn-grp">
+                                <button class="btn btn-danger btn-sm" onclick="finishSession(${s.id})">Baigti sesiją</button>
+                                <button class="btn btn-sec btn-sm" onclick="archiveSession(${s.id})">Archyvuoti</button>
+                              </div>
+                            </div>
+                          `;
+            setTimeout(() => renderAdminChart(s), 50);
+        }
+        // ── ROUND ACTIONS ──────────────────────────────
+        async function startRound(id) {
+            goToNextRound(id); // Delegates to the robust next round logic
+        }
+
+        async function endRound(id) {
+            const s = sessions.find(x => x.id === id); if (!s) return;
+            const rid = s.round_id || (s.rounds && s.rounds.length ? s.rounds[s.rounds.length - 1].id : null);
+            if (!rid) { toast('Nerastas raundo ID'); return; }
+
+            try {
+                toast('Skaičiuojami rezultatai...');
+                const result = await API.Admin.calculateRound(id, rid);
+                toast('Raundas baigtas');
+                await loadState();
+                renderManage();
+
+                if (result.session_finished) {
+                    toast('Sesija baigta!');
+                } else {
+                    // Auto-advance to next round in state (optional, or wait for explicit click)
+                    // await API.Admin.nextRound(id);
+                }
+            } catch (err) {
+                toast('Klaida skaičiuojant: ' + err.message);
+            }
+        }
+        async function finishSession(id) {
+            if (!confirm('Ar tikrai norite baigti šią sesiją? Po to nebegalės žaidėjai prisijungti.')) return;
+            try {
+                await API.Admin.endSession(id);
+                toast('Sesija baigta!');
+                await loadState();
+                switchTab('active', document.querySelectorAll('.tbtn')[1]);
+            } catch (err) {
+                toast('Klaida baigiant sesiją: ' + err.message);
+            }
+        }
+        async function goToNextRound(id) {
+            try {
+                await API.Admin.nextRound(id);
+                toast('Pradedamas naujas raundas');
+                await loadState();
+                renderManage();
+            } catch (err) {
+                toast('Klaida pereinant į kitą raundą: ' + err.message);
+            }
+        }
+        async function validateAllBids() {
+            const s = sessions.find(x => x.id === activeSessionId);
+            if (!s) {
+                toast('Nėra aktyvios sesijos');
+                return;
+            }
+
+            if (s.status !== 'active') {
+                toast('Sesija nėra aktyvi');
+                return;
+            }
+
+            if (!s.betsOpen) {
+                toast('Statymai šiuo metu uždaryti');
+                return;
+            }
+
+            toast('Tikrinami pasiūlymai...');
+
+            const validationResults = [];
+            let hasErrors = false;
+
+            for (const team of s.teams) {
+                const teamErrors = [];
+                const currentRound = s.currentRound;
+                const bids = getCurrentRoundBids(team, currentRound);
+
+                if (!bids || !bids.length) {
+                    teamErrors.push('Nėra pasiūlymų');
+                } else {
+                    // Check each bid
+                    for (const bid of bids) {
+                        // Check price range (example: between 0 and 500)
+                        if (bid.price < 0) {
+                            teamErrors.push(`Val. ${bid.hour}: Kaina negali būti neigiama (${bid.price})`);
+                            hasErrors = true;
+                        }
+                        if (bid.price > 500) {
+                            teamErrors.push(`Val. ${bid.hour}: Kaina per didelė (${bid.price} > 500)`);
+                            hasErrors = true;
+                        }
+
+                        // Check volume limits
+                        if (bid.mw <= 0) {
+                            teamErrors.push(`Val. ${bid.hour}: Kiekis turi būti teigiamas (${bid.mw})`);
+                            hasErrors = true;
+                        }
+                        if (bid.mw > 100) {
+                            teamErrors.push(`Val. ${bid.hour}: Kiekis per didelis (${bid.mw} > 100 MW per valandą)`);
+                            hasErrors = true;
+                        }
+                    }
+
+                    // Check battery constraints (cumulative)
+                    let batteryLevel = team.batteryStored || 0;
+                    const batteryCapacity = team.batteryCapacity || 100;
+
+                    for (let hour = 0; hour < 24; hour++) {
+                        const hourBids = bids.filter(b => b.hour === hour);
+                        let netChange = 0;
+                        for (const bid of hourBids) {
+                            if (bid.type === 'buy') netChange += bid.mw;
+                            else netChange -= bid.mw;
+                        }
+                        batteryLevel += netChange;
+
+                        if (batteryLevel < 0) {
+                            teamErrors.push(`Val. ${hour}: Baterija pasiektų neigiamą lygį (${batteryLevel.toFixed(0)} MWh)`);
+                            hasErrors = true;
+                        }
+                        if (batteryLevel > batteryCapacity) {
+                            teamErrors.push(`Val. ${hour}: Baterija būtų perpildyta (${batteryLevel.toFixed(0)} > ${batteryCapacity} MWh)`);
+                            hasErrors = true;
+                        }
+
+                        batteryLevel = Math.min(Math.max(batteryLevel, 0), batteryCapacity);
+                    }
+                }
+
+                if (teamErrors.length) {
+                    validationResults.push({
+                        teamName: team.name,
+                        teamId: team.id,
+                        errors: teamErrors
+                    });
+                }
+            }
+
+            // Display results
+            if (validationResults.length === 0) {
+                toast('✅ Visi pasiūlymai atitinka taisykles!');
+            } else {
+                showValidationModal(validationResults);
+            }
+        }
+        function getCurrentRoundBids(team, round) {
+            const allBids = [];
+
+            // Get from bidRows
+            if (team.bidRows && team.bidRows[round]) {
+                const rows = team.bidRows[round];
+                for (let hour = 0; hour < rows.length; hour++) {
+                    const hourBids = rows[hour];
+                    if (hourBids && hourBids.length) {
+                        hourBids.forEach(bid => {
+                            if (bid && bid.price && bid.mw) {
+                                allBids.push({
+                                    hour: hour,
+                                    price: bid.price,
+                                    mw: bid.mw,
+                                    type: bid.type
+                                });
+                            }
+                        });
+                    }
+                }
+            }
+            // Or from bids array
+            else if (team.bids && team.bids.length) {
+                team.bids.forEach(bid => {
+                    if (bid.round === round && bid.price && (bid.volume_mwh || bid.mw)) {
+                        allBids.push({
+                            hour: bid.hour,
+                            price: bid.price,
+                            mw: bid.volume_mwh || bid.mw,
+                            type: bid.bid_type ? 'buy' : 'sell'
+                        });
+                    }
+                });
+            }
+
+            return allBids;
+        }
+        function showValidationModal(results) {
+            const modalId = 'validationModal_' + Date.now();
+
+            const html = `
+        <div id="${modalId}" style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;" onclick="if(event.target===this) this.remove()">
+            <div style="background:white;border-radius:16px;max-width:700px;width:100%;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 25px 50px rgba(0,0,0,.3);" onclick="event.stopPropagation()">
+                <div style="padding:16px 20px;border-bottom:1px solid #e0d9cc;display:flex;justify-content:space-between;align-items:center;background:#e74c3c;border-radius:16px 16px 0 0;">
+                    <div>
+                        <div style="font-weight:700;font-size:18px;color:white;">⚠️ Pasiūlymų klaidos</div>
+                        <div style="font-size:12px;color:#ffb3ae;margin-top:4px;">Rasta ${results.length} komandų su klaidomis</div>
+                    </div>
+                    <button onclick="document.getElementById('${modalId}').remove()" style="background:white;border:none;font-size:20px;cursor:pointer;color:#e74c3c;padding:4px 8px;border-radius:8px;">×</button>
+                </div>
+                <div class="modal-body" style="padding:20px;overflow-y:auto;flex:1;">
+                    ${results.map(result => `
+                        <div style="margin-bottom:20px;border:1px solid #e8dfd4;border-radius:8px;overflow:hidden;">
+                            <div style="background:#f5f1e8;padding:10px 15px;font-weight:700;color:#2f4a75;display:flex;justify-content:space-between;align-items:center;">
+                                <span>${escapeHtml(result.teamName)}</span>
+                                <button class="btn btn-primary btn-xs" onclick="openPlayerModal(${activeSessionId},'${result.teamId}'); document.getElementById('${modalId}').remove();">Peržiūrėti</button>
+                            </div>
+                            <div style="padding:12px 15px;">
+                                ${result.errors.map(error => `
+                                    <div style="padding:6px 0;color:#e74c3c;font-size:12px;border-bottom:1px solid #f0ebe0;">
+                                        ❌ ${escapeHtml(error)}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+                <div style="padding:16px 20px;border-top:1px solid #e0d9cc;display:flex;justify-content:flex-end;gap:10px;">
+                    <button class="btn btn-primary" onclick="document.getElementById('${modalId}').remove()">Uždaryti</button>
+                </div>
+            </div>
+        </div>
+    `;
+
+            document.body.insertAdjacentHTML('beforeend', html);
+        }
+        function openBets(id) { const s = sessions.find(x => x.id === id); if (!s) return; s.betsOpen = true; saveState(); toast('Statymai atidaryti'); renderManage(); }
+        function closeBets(id) { const s = sessions.find(x => x.id === id); if (!s) return; s.betsOpen = false; saveState(); toast('Statymai uždaryti'); renderManage(); }
+        async function addExtraRound(id) {
+            if (!confirm('Pridėti papildomą raundą? Sesija bus pratęsta.')) return;
+
+            const s = sessions.find(x => x.id === id);
+            if (!s) return;
+
+            // Check if current round is calculated
+            if (s.roundStatus === 'bidding') {
+                toast('Pirmiausia užbaikite esamą raundą...');
+                return;
+            }
+
+            try {
+                // ONLY add the round - no other actions
+                const result = await API.Admin.addExtraRound(id);
+
+                if (result && result.round_number) {
+                    toast(`Papildomas raundas ${result.round_number} pridėtas!`);
+                } else {
+                    toast('Papildomas raundas pridėtas!');
+                }
+
+                // Reload the session to get updated round list
+                await loadState();
+
+                // If we're currently viewing this session, refresh the display
+                if (activeSessionId === id) {
+                    renderManage();
+                }
+
+            } catch (err) {
+                toast('Klaida pridedant raundą: ' + err.message);
+            }
+        }
+        async function startSession(id) {
+            try {
+                await API.Admin.startSession(id);
+                toast('▶ Sesija pradėta!');
+                await loadState();
+                openManage(id);
+            } catch (err) {
+                toast('Klaida: ' + err.message);
+            }
+        }
+
+        async function archiveSession(id) {
+            if (!confirm('Ar tikrai norite archyvuoti (ištrinti) šią sesiją?')) return;
+            try {
+                await API.Sessions.delete(id);
+                toast('Sesija archyvuota');
+                await loadState();
+            } catch (err) {
+                toast('Klaida archyvuojant: ' + err.message);
+            }
+        }
+        async function finishSession(id) {
+            if (!confirm('Ar tikrai norite baigti šią sesiją?')) return;
+            try {
+                // First, end current round if active
+                const s = sessions.find(x => x.id === id);
+                if (s && s.roundStatus === 'bidding') {
+                    toast('Pirmiausia užbaikite esamą raundą...');
+                    await endRound(id);
+                }
+                // Then archive the session
+                await API.Sessions.delete(id);
+                toast('Sesija baigta');
+                await loadState();
+                switchTab('active', document.querySelectorAll('.tbtn')[1]);
+            } catch (err) {
+                toast('Klaida baigiant sesiją: ' + err.message);
+            }
+        }
+        // ── PLAYER GAME VIEW MODAL ─────────────────────
+        function openPlayerModal(sessionId, teamId) {
+            const s = sessions.find(x => x.id === sessionId);
+            if (!s) {
+                toast('Sesija nerasta');
+                return;
+            }
+
+            const t = s.teams.find(x => Number(x.id) === Number(teamId));
+            if (!t) {
+                toast('Komanda nerasta');
+                return;
+            }
+
+            document.getElementById('playerModalTitle').textContent = t.name + ' — žaidimo ekranas';
+
+            // Ensure marketPrices exists
+            if (!s.marketPrices) s.marketPrices = {};
+
+            const NUM_HOURS = 24;
+            const cr = s.currentRound;
+            const nr = s.numRounds;
+
+            // Get bids from the team's bidRows or bids array
+            const bids = t.bids || [];
+            const totalSubmitted = bids.filter(b => b.submitted !== false).length;
+            const totalMWh = bids.filter(b => b.bid_type === true).reduce((sum, b) => sum + (b.volume_mwh || b.mw || 0), 0);
+
+            // Calculate P&L (simplified for display)
+            const pnl = 0; // You can calculate this properly if needed
+
+            // Build round selector HTML
+            let roundSelectorHtml = '';
+            for (let r = 1; r <= nr; r++) {
+                const isLocked = r < cr;
+                roundSelectorHtml += `
+            <button id="pgvBtn_${r}" 
+                style="padding:4px 10px;border:1.5px solid ${r === cr ? '#2f4a75' : '#d4cec2'};border-radius:20px;background:${r === cr ? '#2f4a75' : 'white'};color:${r === cr ? 'white' : (r < cr ? '#aaa' : '#888')};font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0;"
+                onclick="pgvShow('${t.id}', ${sessionId}, ${r})">
+                ${isLocked ? '🔒 ' : ''}D${r}
+            </button>
+        `;
+            }
+
+            document.getElementById('playerModalBody').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:#f5f1e8;border-radius:8px;margin-bottom:10px;">
+            <div>
+                <div style="font-weight:700;font-size:14px;color:#2f4a75;">${escapeHtml(t.name)}</div>
+                <div style="font-size:10px;color:#888;">Slaptažodis: <code style="background:#e8dfd4;padding:1px 5px;border-radius:4px;">${t.password || '---'}</code></div>
+            </div>
+            <div style="text-align:right;">
+                <div style="font-size:18px;font-weight:700;color:#2f4a75;">$${(t.balance || 0).toLocaleString()}</div>
+                <div style="font-size:9px;color:#888;">Balansas</div>
+            </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px;">
+            <div style="background:#f9f7f3;border:1px solid #e0d9cc;border-radius:7px;padding:8px;text-align:center;">
+                <div style="font-size:14px;font-weight:700;color:#2f4a75;">${totalSubmitted}</div>
+                <div style="font-size:9px;color:#888;margin-top:2px;">Pateiktos dienos</div>
+            </div>
+            <div style="background:#f9f7f3;border:1px solid #e0d9cc;border-radius:7px;padding:8px;text-align:center;">
+                <div style="font-size:14px;font-weight:700;color:#2f4a75;">${totalMWh} MWh</div>
+                <div style="font-size:9px;color:#888;margin-top:2px;">Pirkta iš viso</div>
+            </div>
+            <div style="background:#f9f7f3;border:1px solid #e0d9cc;border-radius:7px;padding:8px;text-align:center;">
+                <div style="font-size:14px;font-weight:700;color:${pnl >= 0 ? '#27ae60' : '#e74c3c'};">${pnl >= 0 ? '+' : ''}$${Math.abs(pnl).toLocaleString()}</div>
+                <div style="font-size:9px;color:#888;margin-top:2px;">P&amp;L</div>
+            </div>
+        </div>
+        <div style="font-size:11px;font-weight:700;color:#2f4a75;margin-bottom:5px;">Pasirinkite dieną:</div>
+        <div style="display:flex;gap:4px;overflow-x:auto;padding:2px 0;margin-bottom:10px;">
+            ${roundSelectorHtml}
+        </div>
+        <div id="pgvChartWrap" style="background:white;border:1px solid #e8dfd4;border-radius:10px;padding:10px;margin-bottom:10px;">
+            <div style="font-size:11px;font-weight:700;color:#2f4a75;margin-bottom:6px;" id="pgvChartTitle">Diena ${cr} — 24 valandų vaizdas</div>
+            <div style="position:relative;height:180px;"><canvas id="pgvChart"></canvas></div>
+            <div style="font-size:10px;color:#aaa;margin-top:4px;text-align:center;">Mėlyna = rinkos kaina · Žalios/raudonos dėmės = komandos pasiūlymai</div>
+        </div>
+        <div id="pgvBidList"></div>
+        <div id="pgvRoundHistory"></div>
+    `;
+
+            document.getElementById('playerModal').classList.add('open');
+            pgvShow(t.id, sessionId, cr || 1);
+        }
+
+        let pgvChartInstance = null;
+
+        async function pgvShow(teamId, sessionId, round) {
+            const s = sessions.find(x => x.id === sessionId);
+            if (!s) {
+                console.error('Session not found');
+                return;
+            }
+
+            const t = s.teams.find(x => Number(x.id) === Number(teamId));
+            if (!t) {
+                console.error('Team not found');
+                return;
+            }
+
+            const NUM_HOURS = 24;
+
+            // Update button styles
+            document.querySelectorAll('[id^="pgvBtn_"]').forEach(b => {
+                const r = parseInt(b.id.replace('pgvBtn_', ''));
+                const isCr = r === s.currentRound;
+                b.style.background = r === round ? '#f39c12' : (isCr ? '#2f4a75' : 'white');
+                b.style.color = r === round || isCr ? 'white' : (r < s.currentRound ? '#aaa' : '#888');
+                b.style.borderColor = r === round ? '#f39c12' : (isCr ? '#2f4a75' : '#d4cec2');
+            });
+
+            // Get market prices for this round
+            let hourlyPrices = Array(24).fill(s.marketPrice || 70);
+
+            // Try to get real prices from cached marketPrices
+            if (s.marketPrices && s.marketPrices[round]) {
+                hourlyPrices = s.marketPrices[round];
+            } else {
+                // Try to fetch forecast for bidding round or results for calculated round
+                const roundObj = (s.rounds || []).find(r => r.round_number === round);
+                if (roundObj && roundObj.id) {
+                    try {
+                        if (roundObj.status === 'calculated') {
+                            const res = await API.Admin.getResults(s.id, roundObj.id);
+                            if (res && res.market_clearing && res.market_clearing.length) {
+                                const priceMap = {};
+                                res.market_clearing.forEach(mc => {
+                                    priceMap[mc.hour] = mc.clearing_price;
+                                });
+                                for (let i = 0; i < 24; i++) {
+                                    if (priceMap[i] !== undefined) hourlyPrices[i] = priceMap[i];
+                                }
+                                s.marketPrices = s.marketPrices || {};
+                                s.marketPrices[round] = hourlyPrices;
+                            }
+                        } else if (roundObj.status === 'bidding') {
+                            const res = await API.Sessions.getForecast(s.id, roundObj.id);
+                            if (res && res.forecast && res.forecast.length) {
+                                hourlyPrices = res.forecast.map(f => f.predicted_price);
+                                s.marketPrices = s.marketPrices || {};
+                                s.marketPrices[round] = hourlyPrices;
+                            }
+                        }
+                    } catch (e) {
+                        console.warn('Failed to fetch prices for round', round, e);
+                    }
+                }
+            }
+
+            // Get this team's bids for this round
+            let rows = [];
+
+            // First try to use bidRows (preferred format)
+            if (t.bidRows && t.bidRows[round]) {
+                rows = t.bidRows[round];
+                // Ensure it's an array of 24
+                if (!Array.isArray(rows) || rows.length !== NUM_HOURS) {
+                    rows = Array(NUM_HOURS).fill(null).map(() => []);
+                }
+            }
+            // Fallback: build from bids array
+            else if (t.bids && t.bids.length) {
+                rows = Array(NUM_HOURS).fill(null).map(() => []);
+                t.bids.forEach(bid => {
+                    if (bid.round === round) {
+                        const hour = bid.hour;
+                        if (hour >= 0 && hour < NUM_HOURS) {
+                            rows[hour].push({
+                                price: bid.price,
+                                mw: bid.volume_mwh || bid.mw,
+                                type: bid.bid_type ? 'buy' : 'sell'
+                            });
+                        }
+                    }
+                });
+            } else {
+                rows = Array(NUM_HOURS).fill(null).map(() => []);
+            }
+
+            // Collect all bid prices for Y-axis calculation
+            const allBidPrices = [];
+            for (let h = 0; h < rows.length; h++) {
+                const hourBids = rows[h];
+                if (hourBids && hourBids.length) {
+                    hourBids.forEach(bid => {
+                        if (bid && bid.price) {
+                            allBidPrices.push(bid.price);
+                        }
+                    });
+                }
+            }
+
+            // Calculate Y-axis min and max (lowest value - 5, highest value + 5)
+            const allValues = [...hourlyPrices, ...allBidPrices];
+            const minValue = Math.min(...allValues);
+            const maxValue = Math.max(...allValues);
+            const yAxisMin = Math.floor(minValue - 5);
+            const yAxisMax = Math.ceil(maxValue + 5);
+
+            // Calculate average market price for display
+            const avgPrice = hourlyPrices.reduce((a, b) => a + b, 0) / NUM_HOURS;
+            const isPast = round < s.currentRound;
+
+            const chartTitle = document.getElementById('pgvChartTitle');
+            if (chartTitle) {
+                chartTitle.textContent = `Diena ${round} — ${avgPrice.toFixed(2)} $/MWh avg${isPast ? ' (baigta)' : ' (aktyvi)'}`;
+            }
+
+            const ctx = document.getElementById('pgvChart');
+            if (ctx) {
+                if (pgvChartInstance) {
+                    pgvChartInstance.destroy();
+                    pgvChartInstance = null;
+                }
+
+                const labels = Array.from({ length: NUM_HOURS }, (_, h) => String(h).padStart(2, '0') + ':00');
+
+                // Create dataset for bid points
+                const allBids = [];
+                for (let h = 0; h < rows.length; h++) {
+                    const hourBids = rows[h];
+                    if (hourBids && hourBids.length) {
+                        hourBids.forEach(bid => {
+                            if (bid && bid.price) {
+                                allBids.push({ hour: h, price: bid.price, mw: bid.mw, type: bid.type });
+                            }
+                        });
+                    }
+                }
+
+                pgvChartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                label: 'Rinkos kaina',
+                                data: hourlyPrices,
+                                backgroundColor: 'rgba(47,74,117,.35)',
+                                borderColor: '#2f4a75',
+                                borderWidth: 1,
+                                borderRadius: 2,
+                                type: 'bar',
+                                order: 5
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    title: items => labels[items[0].dataIndex]
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                min: yAxisMin,
+                                max: yAxisMax,
+                                ticks: { font: { size: 9 }, callback: v => v + '$' },
+                                grid: { color: '#f0ebe0' }
+                            },
+                            x: {
+                                ticks: { font: { size: 8 }, maxRotation: 45 },
+                                grid: { display: false }
+                            }
+                        },
+                        animation: { duration: 200 }
+                    },
+                    plugins: [{
+                        id: 'teamBidDots',
+                        afterDatasetsDraw(chart) {
+                            const { ctx, scales } = chart;
+
+                            allBids.forEach(bid => {
+                                const x = scales.x.getPixelForValue(bid.hour);
+                                const y = scales.y.getPixelForValue(bid.price);
+                                if (x && y && x >= chart.chartArea.left && x <= chart.chartArea.right &&
+                                    y >= chart.chartArea.top && y <= chart.chartArea.bottom) {
+                                    ctx.save();
+                                    ctx.beginPath();
+                                    ctx.arc(x, y, 7, 0, 2 * Math.PI);
+                                    ctx.fillStyle = bid.type === 'buy' ? '#27ae60' : '#e74c3c';
+                                    ctx.fill();
+                                    ctx.strokeStyle = 'white';
+                                    ctx.lineWidth = 2;
+                                    ctx.stroke();
+                                    ctx.fillStyle = 'white';
+                                    ctx.font = 'bold 9px sans-serif';
+                                    ctx.textAlign = 'center';
+                                    ctx.textBaseline = 'middle';
+                                    ctx.fillText(bid.mw, x, y);
+                                    ctx.restore();
+                                }
+                            });
+                        }
+                    }]
+                });
+            }
+
+            // Build the bid list HTML (keep your existing code for this part)
+            const bidListEl = document.getElementById('pgvBidList');
+            if (bidListEl) {
+                let currentBattery = t.batteryStored || 0;
+                let cumulativeBattery = currentBattery;
+                const batteryHistory = [currentBattery];
+
+                for (let i = 0; i < rows.length; i++) {
+                    const hourBids = rows[i];
+                    let netMW = 0;
+                    if (hourBids && hourBids.length) {
+                        for (const bid of hourBids) {
+                            if (bid && bid.price) {
+                                if (bid.type === 'buy') netMW += bid.mw;
+                                else if (bid.type === 'sell') netMW -= bid.mw;
+                            }
+                        }
+                    }
+                    cumulativeBattery += netMW;
+                    const capacity = t.batteryCapacity || s.battery_max_mwh || 100;
+                    cumulativeBattery = Math.min(Math.max(cumulativeBattery, 0), capacity);
+                    batteryHistory.push(cumulativeBattery);
+                }
+
+                const hourData = [];
+                for (let h = 0; h < rows.length; h++) {
+                    const hourBids = rows[h];
+                    const netMW = hourBids && hourBids.length ? hourBids.reduce((sum, b) => sum + (b.type === 'buy' ? b.mw : -b.mw), 0) : 0;
+                    const totalMW = hourBids && hourBids.length ? hourBids.reduce((sum, b) => sum + b.mw, 0) : 0;
+                    const bidCount = hourBids && hourBids.length ? hourBids.length : 0;
+
+                    hourData.push({
+                        hour: h,
+                        netMW: netMW,
+                        totalMW: totalMW,
+                        bidCount: bidCount,
+                        batteryAfter: batteryHistory[h + 1],
+                        bids: hourBids || []
+                    });
+                }
+
+                const totalBidsCount = hourData.reduce((sum, h) => sum + h.bidCount, 0);
+
+                bidListEl.innerHTML = `
+            <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;">
+                <span style="font-size:10px;background:#e8f0fb;color:#2f4a75;padding:2px 7px;border-radius:12px;">D${round}${isPast ? ' (baigta)' : ' (aktyvi)'}</span>
+                <span style="font-size:10px;background:#fef5e8;color:#e67e22;padding:2px 7px;border-radius:12px;">Pradinė: ${(t.batteryStored || 0).toFixed(0)} MW</span>
+                <span style="font-size:10px;background:#e8f0fb;color:#2f4a75;padding:2px 7px;border-radius:12px;">${totalBidsCount} pasiūlymų</span>
+            </div>
+            <div style="border:1px solid #e8dfd4;border-radius:8px;overflow:hidden;">
+                <div style="display:grid;grid-template-columns:50px 70px 70px 70px 70px 80px;background:#f5f1e8;padding:8px 8px;font-size:10px;font-weight:700;color:#2f4a75;border-bottom:1.5px solid #e0d9cc;">
+                    <span>Val.</span>
+                    <span>Net MW</span>
+                    <span>Iš viso MW</span>
+                    <span>Statymų #</span>
+                    <span>Talpa Po</span>
+                </div>
+                <div style="max-height:400px;overflow-y:auto;">
+                    ${hourData.map((hour) => {
+                    const netColor = hour.netMW > 0 ? '#27ae60' : (hour.netMW < 0 ? '#e74c3c' : '#888');
+                    const netPrefix = hour.netMW > 0 ? '+' : '';
+                    const hourId = `hour_${round}_${hour.hour}`;
+
+                    return `
+                            <div style="border-bottom:1px solid #f0ebe0;">
+                                <div style="display:grid;grid-template-columns:50px 70px 70px 70px 70px 80px;align-items:center;padding:8px 8px;background:white;cursor:pointer;" onclick="toggleHourBids('${hourId}')">
+                                    <span style="font-weight:600;color:#2f4a75;">${String(hour.hour).padStart(2, '0')}:00</span>
+                                    <span style="color:${netColor};font-weight:600;">${netPrefix}${hour.netMW} MW</span>
+                                    <span style="color:#555;">${hour.totalMW} MW</span>
+                                    <span style="color:#f39c12;">${hour.bidCount}</span>
+                                    <span style="color:#f39c12;font-weight:600;">${hour.batteryAfter?.toFixed(0) || 0}</span>
+                                </div>
+                                <div id="${hourId}" style="display:none;background:#fafaf8;border-top:1px solid #e8dfd4;">
+                                    <div style="display:grid;grid-template-columns:60px 1fr 1fr 70px;background:#e8dfd4;padding:6px 8px;font-size:9px;font-weight:700;color:#2f4a75;">
+                                        <span>#</span>
+                                        <span>Kaina €/MWh</span>
+                                        <span>Galia MW</span>
+                                        <span>Tipas</span>
+                                    </div>
+                                    ${hour.bids.map((bid, bidIdx) => `
+                                        <div style="display:grid;grid-template-columns:60px 1fr 1fr 70px;align-items:center;padding:6px 8px;border-bottom:1px solid #f0ebe0;font-size:11px;">
+                                            <span style="color:#888;">#${bidIdx + 1}</span>
+                                            <span style="color:#2f4a75;font-weight:600;">${bid.price} $</span>
+                                            <span style="color:#555;">${bid.mw} MW</span>
+                                            <span style="color:${bid.type === 'buy' ? '#27ae60' : '#e74c3c'};font-weight:600;">${bid.type === 'buy' ? 'pirk.' : 'pard.'}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `;
+                }).join('')}
+                </div>
+            </div>
+        `;
+            }
+        }
+        // ── INTERIM RESULTS ──────────────────────────────────
+        function openProjector(sessionId) {
+            const s = sessionId
+                ? (sessions.find(x => x.id === sessionId) || sessions[0])
+                : (activeSessionId ? sessions.find(x => x.id === activeSessionId) : null)
+                || sessions.find(x => x.status === 'active')
+                || sessions[0];
+
+            if (!s) {
+                toast('Nėra aktyvių sesijų');
+                return;
+            }
+
+            const lastRound = Math.max(s.currentRound - 1, 1);
+            const sortedTeams = [...s.teams].sort((a, b) => (b.balance || 0) - (a.balance || 0));
+            const top3 = sortedTeams.slice(0, 3);
+
+            const modalId = 'projectorModal_' + Date.now();
+
+            const html = `
+                    <div id="${modalId}" style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;" onclick="if(event.target===this) closeProjectorModal('${modalId}')">
+                        <div style="background:white;border-radius:20px;max-width:1000px;width:100%;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 25px 50px rgba(0,0,0,.3);" onclick="event.stopPropagation()">
+                            <div style="padding:18px 24px;border-bottom:1px solid #e0d9cc;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg,#2f4a75 0%,#1f3a55 100%);border-radius:20px 20px 0 0;">
+                                <div>
+                                    <div style="font-weight:700;font-size:20px;color:white;">Tarpiniai rezultatai</div>
+                                    <div style="font-size:13px;color:#a8d8ff;margin-top:4px;">${escapeHtml(s.gameName)} · Diena ${lastRound} / ${s.numRounds}</div>
+                                </div>
+                                <button onclick="closeProjectorModal('${modalId}')" style="background:rgba(255,255,255,.2);border:none;font-size:20px;cursor:pointer;color:white;padding:6px 12px;border-radius:8px;">×</button>
+                            </div>
+                            <div style="padding:20px;overflow-y:auto;flex:1;">
+
+                                <!-- CHART SECTION (ABOVE PODIUM) -->
+                                <div style="margin-bottom:24px;">
+                                    <div style="font-size:14px;font-weight:700;color:#2f4a75;margin-bottom:12px;">Praėjusios dienos #${lastRound} pasiūlymai</div>
+                                    <div style="background:#f9f7f3;border-radius:12px;padding:16px;">
+                                        <div style="position:relative;height:300px;">
+                                            <canvas id="projectorChart_${modalId}"></canvas>
+                                        </div>
+                                        <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:12px;">
+                                            <div style="display:flex;align-items:center;gap:6px;font-size:11px;"><span style="width:12px;height:12px;border-radius:2px;background:#2f4a75;"></span><span>Rinkos kaina</span></div>
+                                            ${top3.map((team, idx) => `
+                                                <div style="display:flex;align-items:center;gap:6px;font-size:11px;"><span style="width:12px;height:12px;border-radius:2px;background:${TEAM_COLORS[idx % TEAM_COLORS.length]}"></span><span>${escapeHtml(team.name)}</span></div>
+                                            `).join('')}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- PODIUM SECTION (BELOW CHART) -->
+                                <div style="margin-bottom:24px;">
+                                    <div style="font-size:14px;font-weight:700;color:#2f4a75;margin-bottom:12px;text-align:center;">Top 3</div>
+                                    <div style="display:flex;align-items:flex-end;justify-content:center;gap:12px;">
+                                        ${renderPodiumStep(top3[1], 2)}
+                                        ${renderPodiumStep(top3[0], 1)}
+                                        ${renderPodiumStep(top3[2], 3)}
+                                    </div>
+                                </div>
+
+                                <!-- LEADERBOARD TABLE -->
+                                <div style="margin-bottom:24px;">
+                                    <div style="font-size:14px;font-weight:700;color:#2f4a75;margin-bottom:12px;">Visos komandos</div>
+                                    <div style="border:1px solid #e8dfd4;border-radius:12px;overflow:hidden;">
+                                        <table style="width:100%;">
+                                            <thead style="background:#f5f1e8;">
+                                                <tr>
+                                                    <th style="padding:10px 12px;font-size:11px;">#</th>
+                                                    <th style="padding:10px 12px;font-size:11px;text-align:left;">Komanda</th>
+                                                    <th style="padding:10px 12px;font-size:11px;text-align:right;">Balansas</th>
+                                                    <th style="padding:10px 12px;font-size:11px;text-align:right;">Pokytis</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                ${sortedTeams.map((team, idx) => {
+                const lastRoundProfit = getRoundProfit(team, lastRound);
+                const isTop3 = idx < 3;
+                return `
+                                                        <tr style="border-bottom:1px solid #f0ebe0;${isTop3 ? 'background:#fef9e7;' : ''}">
+                                                            <td style="padding:10px 12px;font-size:13px;font-weight:700;color:#2f4a75;text-align:center;">${idx + 1}</td>
+                                                            <td style="padding:10px 12px;font-size:13px;font-weight:${isTop3 ? '700' : '400'};color:${isTop3 ? '#2f4a75' : '#555'};">${escapeHtml(team.name)}</td>
+                                                            <td style="padding:10px 12px;font-size:13px;font-weight:600;color:#2f4a75;text-align:right;">$${(team.balance || 0).toLocaleString()}</td>
+                                                            <td style="padding:10px 12px;font-size:13px;font-weight:600;color:${lastRoundProfit >= 0 ? '#27ae60' : '#e74c3c'};text-align:right;">${lastRoundProfit >= 0 ? '+' : ''}$${Math.abs(lastRoundProfit).toLocaleString()}</td>
+                                                        </tr>
+                                                    `;
+            }).join('')}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+            document.body.insertAdjacentHTML('beforeend', html);
+
+            setTimeout(() => {
+                const canvas = document.getElementById(`projectorChart_${modalId}`);
+                if (canvas) {
+                    renderInterimResultChart(canvas, s, top3, lastRound);
+                }
+            }, 50);
+        }
+        async function renderInterimResultChart(canvas, s, top3Teams, round) {
+            if (window.projectorChartInstance) {
+                try { window.projectorChartInstance.destroy(); } catch (e) { }
+            }
+            // Get market prices for the round
+            const prices = await getOrGenPrices(s, round);
+            const labels = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0') + ':00');
+            // Build datasets for top 3 teams only
+            const teamDatasets = top3Teams.map((t, ti) => {
+                const bidData = Array(24).fill(null);
+                const netMWData = Array(24).fill(0);
+
+                const bidsForRound = t.bidRows && t.bidRows[round];
+
+                if (bidsForRound) {
+                    for (let hour = 0; hour < 24; hour++) {
+                        const hourData = bidsForRound[hour];
+                        let netMW = 0;
+                        let bestPrice = null;
+
+                        if (hourData) {
+                            if (Array.isArray(hourData) && hourData.length > 0) {
+                                // Calculate net MW
+                                hourData.forEach(bid => {
+                                    if (bid && bid.price) {
+                                        if (bid.type === 'buy') netMW += bid.mw;
+                                        else if (bid.type === 'sell') netMW -= bid.mw;
+                                    }
+                                });
+                                const sortedByPrice = [...hourData].sort((a, b) => a.price - b.price);
+                                bestPrice = sortedByPrice[0]?.price;
+                            } else if (hourData.price) {
+                                netMW = hourData.type === 'buy' ? hourData.mw : -hourData.mw;
+                                bestPrice = hourData.price;
+                            }
+                        }
+
+                        netMWData[hour] = netMW;
+                        if (bestPrice) bidData[hour] = bestPrice;
+                    }
+                }
+
+                const color = TEAM_COLORS[ti % TEAM_COLORS.length];
+
+                return {
+                    label: t.name,
+                    data: bidData,
+                    netMW: netMWData,
+                    type: 'line',
+                    borderColor: color,
+                    backgroundColor: 'transparent',
+                    pointBackgroundColor: color,
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    borderWidth: 2,
+                    tension: 0.2,
+                    spanGaps: false,
+                    order: ti + 1
+                };
+            });
+
+            window.projectorChartInstance = new Chart(canvas, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: 'Rinkos kaina',
+                            data: prices,
+                            backgroundColor: 'rgba(47,74,117,.35)',
+                            borderColor: '#2f4a75',
+                            borderWidth: 1,
+                            borderRadius: 3,
+                            type: 'bar',
+                            order: 20,
+                            yAxisID: 'y'
+                        },
+                        ...teamDatasets
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    onClick: (evt, elements, chart) => {
+                        const pts = chart.getElementsAtEventForMode(evt, 'index', { intersect: false }, false);
+                        if (pts.length) {
+                            const hour = pts[0].index;
+                            openHourDetailModal(s, round, hour);
+                        }
+                    },
+                    plugins: {
+                        legend: { display: true, position: 'top', labels: { font: { size: 10 }, boxWidth: 12, padding: 8 } },
+                        tooltip: {
+                            callbacks: {
+                                title: items => labels[items[0].dataIndex] + ' — Diena ' + round,
+                                label: (context) => {
+                                    const dataset = context.dataset;
+                                    const hour = context.dataIndex;
+                                    const netMW = dataset.netMW ? dataset.netMW[hour] : 0;
+                                    const price = context.raw;
+                                    if (price === null) return null;
+                                    const direction = netMW > 0 ? 'pirkimas' : (netMW < 0 ? 'pardavimas' : '');
+                                    return `${dataset.label}: ${price} $/MWh · Net: ${Math.abs(netMW)} MW ${direction}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            ticks: { font: { size: 10 }, callback: v => v + '$' },
+                            grid: { color: '#f0ebe0' }
+                        },
+                        x: {
+                            ticks: { font: { size: 9 }, maxRotation: 45 },
+                            grid: { display: false }
+                        }
+                    },
+                    animation: { duration: 300 }
+                },
+                plugins: [bidDirectionPlugin]
+            });
+        }
+
+        function renderPodiumStep(team, rank) {
+            if (!team) return `<div style="width:100px;text-align:center;"></div>`;
+            const height = rank === 1 ? '80px' : rank === 2 ? '60px' : '45px';
+            const colors = rank === 1 ? '#f1c40f' : rank === 2 ? '#bdc3c7' : '#e67e22';
+            return `
+                    <div style="text-align:center;flex:1;max-width:120px;">
+                        <div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,${colors},${rank === 1 ? '#d4ac0d' : rank === 2 ? '#95a5a6' : '#ca6f1e'});display:flex;align-items:center;justify-content:center;margin:0 auto 6px;color:white;font-weight:700;font-size:16px;">${team.name.slice(0, 2).toUpperCase()}</div>
+                        <div style="font-size:12px;font-weight:700;color:#333;">${escapeHtml(team.name)}</div>
+                        <div style="font-size:14px;font-weight:700;color:#2f4a75;">$${(team.balance || 0).toLocaleString()}</div>
+                        <div style="background:${colors};height:${height};width:100%;border-radius:8px 8px 0 0;margin-top:6px;"></div>
+                    </div>
+                `;
+        }
+        function getRoundProfit(team, round) {
+            const history = (team.roundHistory || []).find(r => r.round === round);
+            return history ? history.profit || 0 : 0;
+        }
+        function closeProjectorModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) modal.remove();
+            if (window.projectorChartInstance) {
+                try { window.projectorChartInstance.destroy(); } catch (e) { }
+                window.projectorChartInstance = null;
+            }
+        }
+
+        // ── PREVIOUS ───────────────────────────────────
+        function renderPreviousSessions() {
+            const el = document.getElementById('previousList');
+            if (!prevSessions.length) { el.innerHTML = '<div class="card" style="text-align:center;color:#999;padding:24px;">Nėra archyvuotų sesijų</div>'; return; }
+            el.innerHTML = prevSessions.map(s => `
+                            <div class="sc">
+                              <div class="sc-hd"><div><div class="sc-name">${escapeHtml(s.gameName)}</div><div class="sc-sub">Baigta: ${s.completedAt || '—'}</div></div><div style="font-size:11px;color:#888;">${s.numRounds} dienų</div></div>
+                              <div class="pin-badge" style="background:#f5f1e8;color:#888;">${s.pin}</div>
+                              <div class="sr"><span class="sl">Komandos</span><span class="sv">${s.teams.length}</span></div>
+                              <div class="btn-grp">
+                                <button class="btn btn-sec btn-sm" onclick="viewArchived('${s.id}')">Peržiūrėti</button>
+                                <button class="btn btn-danger btn-sm" onclick="deleteArchived('${s.id}')">Ištrinti</button>
+                              </div>
+                            </div>`).join('');
+        }
+        function viewArchived(id) { const s = prevSessions.find(x => x.id == id); if (!s) return; if (!sessions.find(x => x.id == id)) sessions.push({ ...s }); activeSessionId = s.id; document.getElementById('manageTabBtn').style.display = ''; switchTab('manage', document.getElementById('manageTabBtn')); renderManage(); }
+        function deleteArchived(id) { if (!confirm('Ištrinti visam laikui?')) return; prevSessions = prevSessions.filter(x => x.id != id); saveState(); renderPreviousSessions(); }
+        // ── CHART (24h, read-only, team bid overlays, clickable hours) ───
+        const TEAM_COLORS = [
+            '#e74c3c', '#27ae60', '#9b59b6', '#e67e22', '#1abc9c',
+            '#e91e63', '#ff9800', '#00bcd4', '#8bc34a', '#ff5722'
+        ];
+        let adminChartInstance = null;
+        async function getOrGenPrices(s, round) {
+            if (!s.marketPrices) s.marketPrices = {};
+
+            // Return cached prices if available
+            if (s.marketPrices[round]) {
+                return s.marketPrices[round];
+            }
+
+            // Find the round object
+            const roundObj = (s.rounds || []).find(r => r.round_number === round);
+
+            // Initialize with default fallback
+            let prices = Array(24).fill(null);
+
+            // Try to get REAL market clearing prices from backend first
+            if (roundObj && roundObj.id) {
+                try {
+                    // For calculated rounds, get actual results
+                    if (roundObj.status === 'calculated') {
+                        const res = await API.Admin.getResults(s.id, roundObj.id);
+                        console.log(`[getOrGenPrices] Results for round ${round}:`, res);
+
+                        if (res && res.market_clearing && Array.isArray(res.market_clearing)) {
+                            // Create array of 24 prices indexed by hour
+                            const priceMap = {};
+                            res.market_clearing.forEach(mc => {
+                                if (mc.hour !== undefined && mc.clearing_price !== undefined) {
+                                    priceMap[mc.hour] = mc.clearing_price;
+                                }
+                            });
+
+                            // Fill prices array (24 hours)
+                            for (let i = 0; i < 24; i++) {
+                                if (priceMap[i] !== undefined) {
+                                    prices[i] = priceMap[i];
+                                }
+                            }
+
+                            console.log(`[getOrGenPrices] Loaded REAL market prices for round ${round}:`, prices.slice(0, 5));
+                        }
+                    }
+                    // For active/bidding rounds, get forecast
+                    else if (roundObj.status === 'bidding' || round === s.currentRound) {
+                        const res = await API.Sessions.getForecast(s.id, roundObj.id);
+                        console.log(`[getOrGenPrices] Forecast for round ${round}:`, res);
+
+                        if (res && res.forecast && Array.isArray(res.forecast)) {
+                            prices = res.forecast.map(f => f.predicted_price || f.price || s.marketPrice || 70);
+                            console.log(`[getOrGenPrices] Loaded FORECAST prices for round ${round}:`, prices.slice(0, 5));
+                        }
+                    }
+                } catch (e) {
+                    console.warn(`[getOrGenPrices] Failed to load from backend for round ${round}:`, e);
+                }
+            }
+
+            // If still no valid prices, try to use session's market_price as uniform value
+            const hasValidPrices = prices.some(p => p !== null && p !== undefined && !isNaN(p));
+            if (!hasValidPrices) {
+                const defaultPrice = s.market_price || s.marketPrice || 70;
+                prices = Array(24).fill(defaultPrice);
+                console.log(`[getOrGenPrices] Using DEFAULT uniform price ${defaultPrice} for round ${round}`);
+            } else {
+                // Replace any remaining nulls with the session's market price or nearest neighbor
+                const defaultPrice = s.market_price || s.marketPrice || 70;
+                for (let i = 0; i < prices.length; i++) {
+                    if (prices[i] === null || prices[i] === undefined || isNaN(prices[i])) {
+                        // Try to use previous hour's price, or next hour's, or default
+                        if (i > 0 && prices[i - 1] !== null) {
+                            prices[i] = prices[i - 1];
+                        } else if (i < prices.length - 1 && prices[i + 1] !== null) {
+                            prices[i] = prices[i + 1];
+                        } else {
+                            prices[i] = defaultPrice;
+                        }
+                    }
+                }
+            }
+
+            // Cache the result
+            s.marketPrices[round] = prices;
+            return prices;
+        }
+        async function debugBackendData(sessionId) {
+            const s = sessions.find(x => x.id === sessionId);
+            if (!s) return;
+
+            console.log('=== DEBUG BACKEND DATA ===');
+            console.log('Session:', s.gameName, s.id);
+            console.log('Rounds:', s.rounds);
+
+            for (const roundObj of (s.rounds || [])) {
+                console.log(`\n--- Round ${roundObj.round_number} (${roundObj.status}) ---`);
+
+                if (roundObj.status === 'calculated') {
+                    try {
+                        const res = await API.Admin.getResults(s.id, roundObj.id);
+                        console.log('Results response:', res);
+                        if (res && res.market_clearing) {
+                            console.log('Market clearing data:', res.market_clearing);
+                            console.log('Number of hours with data:', res.market_clearing.length);
+                            // Check if we have all 24 hours
+                            const hoursPresent = res.market_clearing.map(mc => mc.hour);
+                            console.log('Hours present:', hoursPresent.sort((a, b) => a - b));
+                        }
+                    } catch (e) {
+                        console.error(`Failed to get results for round ${roundObj.round_number}:`, e);
+                    }
+                } else if (roundObj.status === 'bidding') {
+                    try {
+                        const res = await API.Sessions.getForecast(s.id, roundObj.id);
+                        console.log('Forecast response:', res);
+                        if (res && res.forecast) {
+                            console.log('Forecast data length:', res.forecast.length);
+                            console.log('First few forecast prices:', res.forecast.slice(0, 5));
+                        }
+                    } catch (e) {
+                        console.error(`Failed to get forecast for round ${roundObj.round_number}:`, e);
+                    }
+                }
+            }
+        }
+
+        // Call this from console or add a button
+        // debugBackendData(activeSessionId);
+        const bidDirectionPlugin = {
+            id: 'bidDirectionPlugin',
+
+            afterDatasetsDraw(chart) {
+                const { ctx } = chart;
+
+                chart.data.datasets.forEach((dataset, datasetIndex) => {
+                    if (datasetIndex === 0) return;
+                    const netMW = dataset.netMW;
+                    if (!netMW) return;
+                    const meta = chart.getDatasetMeta(datasetIndex);
+                    if (!meta || !meta.data) return;
+                    if (meta.hidden) return;
+                    if (!dataset.hidden) {
+                        meta.data.forEach((point, index) => {
+                            const netValue = netMW[index];
+                            if (netValue === 0 || !netValue) return;
+                            const x = point.x;
+                            const y = point.y;
+                            if (!x || !y) return;
+                            ctx.save();
+                            const maxLength = 40;
+                            const minLength = 8;
+                            const length = Math.min(Math.abs(netValue) * 1.5, maxLength);
+                            const finalLength = Math.max(minLength, length);
+
+                            ctx.beginPath();
+                            ctx.lineWidth = 3;
+
+                            // Buy upward, sell downward
+                            if (netValue > 0) {
+                                ctx.strokeStyle = '#27ae60';
+                                ctx.moveTo(x, y);
+                                ctx.lineTo(x, y - finalLength);
+                            } else {
+                                ctx.strokeStyle = '#e74c3c';
+                                ctx.moveTo(x, y);
+                                ctx.lineTo(x, y + finalLength);
+                            }
+
+                            ctx.stroke();
+                            ctx.restore();
+                        });
+                    }
+                });
+            }
+        };
+        // Add this at the top with your other state variables
+        let visibleTeams = {}; // Store which teams are visible per session
+
+        // Update the renderAdminChart function to restore visibility
+        async function renderAdminChart(s) {
+            const ctx = document.getElementById('adminChart');
+            if (!ctx) return;
+
+            // If chart exists, save current visibility before destroying
+            let savedVisibility = {};
+            if (adminChartInstance) {
+                // Save which datasets are currently visible
+                adminChartInstance.data.datasets.forEach((dataset, index) => {
+                    if (index > 0) { // Skip market price dataset (index 0)
+                        const meta = adminChartInstance.getDatasetMeta(index);
+                        if (meta && !meta.hidden) {
+                            savedVisibility[dataset.label] = true;
+                        }
+                    }
+                });
+                adminChartInstance.destroy();
+                adminChartInstance = null;
+            }
+
+            const round = selectedRound || s.currentRound || 1;
+            const prices = await getOrGenPrices(s, round);
+            const labels = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0') + ':00');
+
+            let allValues = [...prices];
+            s.teams.forEach(t => {
+                const bidsForRound = t.bidRows && t.bidRows[round];
+                if (bidsForRound) {
+                    for (let hour = 0; hour < 24; hour++) {
+                        const hourData = bidsForRound[hour];
+                        if (hourData) {
+                            if (Array.isArray(hourData) && hourData.length > 0) {
+                                hourData.forEach(bid => {
+                                    if (bid && bid.price) allValues.push(bid.price);
+                                });
+                            } else if (hourData.price) {
+                                allValues.push(hourData.price);
+                            }
+                        }
+                    }
+                }
+            });
+
+            const minValue = Math.min(...allValues);
+            const maxValue = Math.max(...allValues);
+            const yAxisMin = Math.floor(minValue - 5);
+            const yAxisMax = Math.ceil(maxValue + 5);
+
+            const teamDatasets = s.teams.map((t, ti) => {
+                const bidData = Array(24).fill(null);
+                const netMWData = Array(24).fill(0);
+
+                const bidsForRound = t.bidRows && t.bidRows[round];
+
+                if (bidsForRound) {
+                    for (let hour = 0; hour < 24; hour++) {
+                        const hourData = bidsForRound[hour];
+                        let netMW = 0;
+                        let bestPrice = null;
+
+                        if (hourData) {
+                            if (Array.isArray(hourData) && hourData.length > 0) {
+                                hourData.forEach(bid => {
+                                    if (bid && bid.price) {
+                                        if (bid.type === 'buy') netMW += bid.mw;
+                                        else if (bid.type === 'sell') netMW -= bid.mw;
+                                    }
+                                });
+                                const sortedByPrice = [...hourData].sort((a, b) => a.price - b.price);
+                                bestPrice = sortedByPrice[0]?.price;
+                            }
+                            else if (hourData.price) {
+                                netMW = hourData.type === 'buy' ? hourData.mw : -hourData.mw;
+                                bestPrice = hourData.price;
+                            }
+                        }
+
+                        netMWData[hour] = netMW;
+                        if (bestPrice) bidData[hour] = bestPrice;
+                    }
+                }
+
+                const color = TEAM_COLORS[ti % TEAM_COLORS.length];
+
+                return {
+                    label: t.name,
+                    data: bidData,
+                    netMW: netMWData,
+                    type: 'line',
+                    borderColor: color,
+                    backgroundColor: 'transparent',
+                    pointBackgroundColor: color,
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    borderWidth: 2,
+                    tension: 0.2,
+                    spanGaps: false,
+                    order: ti + 1
+                };
+            }).filter(ds => ds.data.some(v => v !== null));
+
+            adminChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: 'Rinkos kaina',
+                            data: prices,
+                            backgroundColor: 'rgba(47,74,117,.35)',
+                            borderColor: '#2f4a75',
+                            borderWidth: 1,
+                            borderRadius: 3,
+                            type: 'bar',
+                            order: 20
+                        },
+                        ...teamDatasets
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    onClick: (evt, elements, chart) => {
+                        const pts = chart.getElementsAtEventForMode(evt, 'index', { intersect: false }, false);
+                        if (pts.length) openHourDetailModal(s, round, pts[0].index);
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            labels: {
+                                font: { size: 10 },
+                                boxWidth: 12,
+                                padding: 8,
+                                // Make legend items clickable to toggle visibility
+                                usePointStyle: true
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                title: items => labels[items[0].dataIndex] + ' — Diena ' + round,
+                                label: (context) => {
+                                    const dataset = context.dataset;
+                                    const hour = context.dataIndex;
+                                    const netMW = dataset.netMW ? dataset.netMW[hour] : 0;
+                                    const price = context.raw;
+                                    if (price === null) return null;
+                                    const direction = netMW > 0 ? 'pirkimas' : (netMW < 0 ? 'pardavimas' : '');
+                                    return `${dataset.label}: ${price.toFixed(2)} €/MWh · Net: ${Math.abs(netMW)} MW ${direction}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            min: yAxisMin,
+                            max: yAxisMax,
+                            ticks: { font: { size: 10 }, callback: v => v + '€' },
+                            grid: { color: '#f0ebe0' }
+                        },
+                        x: {
+                            ticks: { font: { size: 9 }, maxRotation: 45 },
+                            grid: { display: false }
+                        }
+                    },
+                    animation: { duration: 300 }
+                },
+                plugins: [bidDirectionPlugin]
+            });
+
+            // Restore previously visible teams
+            setTimeout(() => {
+                if (adminChartInstance) {
+                    // Hide market price dataset if needed? Usually keep visible
+                    adminChartInstance.data.datasets.forEach((dataset, index) => {
+                        if (index > 0) { // Skip market price
+                            const teamName = dataset.label;
+                            // If this team was visible before OR if no saved state (first load), show them
+                            if (savedVisibility[teamName] === undefined) {
+                                // First load - show all
+                                adminChartInstance.setDatasetVisibility(index, true);
+                            } else {
+                                // Restore previous visibility
+                                adminChartInstance.setDatasetVisibility(index, savedVisibility[teamName]);
+                            }
+                        }
+                    });
+                    adminChartInstance.update();
+                }
+            }, 100);
+        }
+        function toggleTeamVisibility(teamName) {
+            if (!adminChartInstance) return;
+            // Find the dataset index for this team
+            const datasetIndex = adminChartInstance.data.datasets.findIndex(ds => ds.label === teamName);
+            if (datasetIndex === -1) return;
+
+            // Toggle visibility
+            const isVisible = !adminChartInstance.getDatasetMeta(datasetIndex).hidden;
+            adminChartInstance.setDatasetVisibility(datasetIndex, !isVisible);
+
+            // Save preference
+            if (!visibleTeams[activeSessionId]) visibleTeams[activeSessionId] = {};
+            visibleTeams[activeSessionId][teamName] = !isVisible;
+
+            adminChartInstance.update();
+        }
+
+        // Add legend click handler to enable toggling
+        function enableLegendToggle() {
+            if (!adminChartInstance) return;
+
+            const legendItems = document.querySelectorAll('.chartjs-legend li');
+            legendItems.forEach((item, index) => {
+                item.style.cursor = 'pointer';
+                item.addEventListener('click', () => {
+                    const datasetLabel = adminChartInstance.data.datasets[index]?.label;
+                    if (datasetLabel && datasetLabel !== 'Rinkos kaina') {
+                        toggleTeamVisibility(datasetLabel);
+                    }
+                });
+            });
+        }
+        // ── HOUR DETAIL POPUP ──
+        let hourSupplyChartInstance = null;
+        function renderSupplyChart(canvas, supplyData, demand, demandPoints, round, hour) {
+            if (hourSupplyChartInstance) {
+                try { hourSupplyChartInstance.destroy(); } catch (e) { }
+                hourSupplyChartInstance = null;
+            }
+            const s = sessions.find(x => x.id === activeSessionId);
+            const actualClearingPrice = (s && s.marketPrices && s.marketPrices[round] && s.marketPrices[round][hour])
+                ? s.marketPrices[round][hour]
+                : (supplyData.prices && supplyData.prices.length > 0 ? supplyData.prices[supplyData.prices.length - 1] : (s?.marketPrice || 70));
+            const sortedIndices = supplyData.prices
+                .map((p, idx) => ({ price: p, idx, label: supplyData.labels[idx], color: supplyData.colors[idx] }))
+                .sort((a, b) => a.price - b.price);
+
+            const sortedPrices = sortedIndices.map(item => item.price);
+            const sortedLabels = sortedIndices.map(item => item.label);
+            const sortedColors = sortedIndices.map(item => item.color);
+            let clearingIndex = -1;
+            for (let i = 0; i < sortedPrices.length; i++) {
+                if (sortedPrices[i] >= actualClearingPrice - 0.01) {
+                    clearingIndex = i;
+                    break;
+                }
+            }
+
+            if (clearingIndex === -1 && sortedPrices.length > 0) {
+                clearingIndex = sortedPrices.length;
+            }
+            let scaleFactor = 1.0;
+            if (clearingIndex !== -1 && clearingIndex < sortedPrices.length && clearingIndex >= 0) {
+                const priceAtClearing = sortedPrices[clearingIndex];
+                const targetIntersectionPercent = 0.5;
+
+                if (priceAtClearing > 0) {
+                    const targetScaledPrice = actualClearingPrice / targetIntersectionPercent;
+                    scaleFactor = targetScaledPrice / priceAtClearing;
+                    scaleFactor = Math.min(2.5, Math.max(0.3, scaleFactor));
+                }
+            }
+            const scaledPrices = sortedPrices.map(p => p * scaleFactor);
+
+            const yAxisMax = Math.max(scaledPrices, actualClearingPrice * 2) * 1.05;
+
+            hourSupplyChartInstance = new Chart(canvas, {
+                type: 'bar',
+                data: {
+                    labels: sortedLabels,
+                    datasets: [
+                        {
+                            type: 'bar',
+                            label: 'Tiekėjai',
+                            data: scaledPrices,
+                            backgroundColor: sortedColors,
+                            borderRadius: 4,
+                            borderWidth: 0.5,
+                            borderColor: 'rgba(0,0,0,.1)',
+                            order: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                title: (items) => sortedLabels[items[0].dataIndex],
+                                label: (item) => {
+                                    const idx = item.dataIndex;
+                                    return `Kaina: ${sortedPrices[idx].toFixed(2)} €/MWh`;
+                                },
+                                footer: () => {
+                                    return `Kliringo kaina: ${actualClearingPrice.toFixed(2)} €/MWh`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: yAxisMax,
+                            title: { display: true, text: 'Kaina (€/MWh)', font: { size: 10 }, color: '#888' },
+                            ticks: {
+                                font: { size: 9 },
+                                color: '#888',
+                                callback: function (value) {
+                                    return value.toFixed(0) + ' €';
+                                }
+                            },
+                            grid: { color: '#f0ebe0' }
+                        },
+                        x: {
+                            title: { display: true, text: 'Tiekėjai ', font: { size: 9 }, color: '#888' },
+                            ticks: {
+                                font: { size: 8 },
+                                maxRotation: 45,
+                                minRotation: 45,
+                                autoSkip: true,
+                                maxTicksLimit: 12
+                            },
+                            grid: { display: false }
+                        }
+                    },
+                    animation: {
+                        duration: 200
+                    }
+                }
+            });
+
+            // Draw demand curve and horizontal line after chart is rendered
+            setTimeout(() => {
+                drawDemandCurveOnSupplyChart(hourSupplyChartInstance, demandPoints, actualClearingPrice);
+            }, 50);
+
+            return { clearingIndex, clearingPrice: actualClearingPrice };
+        }
+        function generateDemandCurve(maxQuantity, basePrice, round, hour) {
+            const points = [];
+            const numPoints = 6;
+            for (let i = 0; i <= numPoints; i++) {
+                const price = basePrice + (1 - (i / numPoints)) * 50;
+                const quantity = maxQuantity * (0.2 + (i / numPoints) * 0.8);
+                points.push({ x: Math.round(quantity), y: Math.round(price) });
+            }
+            const seed = round * hour;
+            points.forEach(p => {
+                p.x = Math.max(10, p.x + (seed % 20) - 10);
+                p.y = Math.max(20, p.y + (seed % 15) - 7);
+            });
+            return points.sort((a, b) => a.x - b.x);
+        }
+        function openHourDetailModal(s, round, hour) {
+            const label = String(hour).padStart(2, '0') + ':00–' + String(hour + 1).padStart(2, '0') + ':00';
+            const prices = s.marketPrices && s.marketPrices[round] ? s.marketPrices[round] : [];
+            const mp = prices[hour] || s.marketPrice || 70;
+
+            // Get demand for this hour (add default if not present)
+            const demand = s.demand || 500;
+
+            const supplyData = generateSupplyStackForHour(round, hour);
+            const totalSupply = supplyData.values.reduce((sum, v) => sum + v, 0);
+
+            // Calculate total demand from team bids
+            let totalBuyDemand = 0;
+            let totalSellSupply = 0;
+
+            const rows = s.teams.map((t, ri) => {
+                let bidData = null;
+
+                // Try to get bids for this round and hour
+                if (t.bidRows && t.bidRows[round]) {
+                    const hourBids = t.bidRows[round][hour];
+                    // Handle both array format and single object format
+                    if (hourBids) {
+                        if (Array.isArray(hourBids) && hourBids.length > 0) {
+                            // Take the first bid as the primary one for display
+                            bidData = hourBids[0];
+                            // Calculate totals
+                            hourBids.forEach(bid => {
+                                if (bid.type === 'buy') totalBuyDemand += bid.mw;
+                                if (bid.type === 'sell') totalSellSupply += bid.mw;
+                            });
+                        } else if (hourBids.price) {
+                            bidData = hourBids;
+                            if (bidData.type === 'buy') totalBuyDemand += bidData.mw;
+                            if (bidData.type === 'sell') totalSellSupply += bidData.mw;
+                        }
+                    }
+                }
+
+                const submitted = (t.bids || []).some(b => b.round === round && b.submitted);
+
+                return {
+                    name: t.name,
+                    bid: bidData,
+                    submitted,
+                    teamIndex: ri
+                };
+            });
+
+            const modalId = 'hourDetailPopup_' + Date.now();
+
+            const html = `
+                    <div id="${modalId}" style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;" onclick="if(event.target===this) this.remove()">
+                        <div style="background:white;border-radius:16px;max-width:750px;width:100%;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 25px 50px rgba(0,0,0,.3);" onclick="event.stopPropagation()">
+                            <div style="padding:16px 20px;border-bottom:1px solid #e0d9cc;display:flex;justify-content:space-between;align-items:center;">
+                                <div>
+                                    <div style="font-weight:700;font-size:16px;color:#2f4a75;">Diena ${round} · ${label}</div>
+                                    <div style="font-size:12px;color:#888;margin-top:4px;">Rinkos kaina: <strong>${typeof mp === 'number' ? mp.toFixed(2) : mp} €/MWh</strong></div>
+                                </div>
+                                <button onclick="document.getElementById('${modalId}').remove()" style="background:none;border:none;font-size:24px;cursor:pointer;color:#999;padding:4px 8px;">×</button>
+                            </div>
+                            <div style="padding:20px;overflow-y:auto;flex:1;">
+                                <div style="margin-bottom:20px;">
+                                    <div style="font-size:13px;font-weight:700;color:#2f4a75;margin-bottom:10px;">Gamybos grafikas (pagal tiekėjus)</div>
+                                    <div style="background:#f9f7f3;border-radius:10px;padding:12px;">
+                                        <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px;">
+                                            <div style="display:flex;align-items:center;gap:6px;font-size:11px;"><span style="width:12px;height:12px;border-radius:2px;background:#4A90E2;"></span><span>Vėjas</span></div>
+                                            <div style="display:flex;align-items:center;gap:6px;font-size:11px;"><span style="width:12px;height:12px;border-radius:2px;background:#F5A623;"></span><span>Saulė</span></div>
+                                            <div style="display:flex;align-items:center;gap:6px;font-size:11px;"><span style="width:12px;height:12px;border-radius:2px;background:#7B8D8E;"></span><span>Dujos</span></div>
+                                            <div style="display:flex;align-items:center;gap:6px;font-size:11px;"><span style="width:12px;height:12px;border-radius:2px;background:#2ECC71;"></span><span>Vanduo</span></div>
+                                            <div style="display:flex;align-items:center;gap:6px;font-size:11px;"><span style="width:12px;height:12px;border-radius:2px;background:#9B59B6;"></span><span>Kita</span></div>
+                                        </div>
+                                        <div style="position:relative;height:220px;">
+                                            <canvas id="supplyChart_${modalId}"></canvas>
+                                        </div>
+                                        <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:11px;color:#888;">
+                                            <span>Iš viso gamyba: <strong>${totalSupply} MW</strong></span>
+                                            <span>Paklausa (pirkimas): <strong>${totalBuyDemand} MW</strong></span>
+                                            <span>Pasiūla (pardavimas): <strong>${totalSellSupply} MW</strong></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div style="margin-top:20px;">
+                                    <div style="font-size:13px;font-weight:700;color:#2f4a75;margin-bottom:10px;">Komandų pasiūlymai šią valandą</div>
+                                    ${rows.length ? rows.map((row, ri) => {
+                const color = TEAM_COLORS[row.teamIndex % TEAM_COLORS.length];
+                return `
+                                            <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:#fafaf8;border-radius:8px;margin-bottom:6px;border:1px solid #e8dfd4;">
+                                                <span style="width:10px;height:10px;border-radius:50%;background:${color};flex-shrink:0;"></span>
+                                                <span style="flex:1;font-size:12px;font-weight:600;">${escapeHtml(row.name)}</span>
+                                                ${row.bid && row.bid.price ? `
+                                                    <span style="font-size:12px;color:#2f4a75;font-weight:600;">${row.bid.price} €/MWh</span>
+                                                    <span style="font-size:11px;color:#555;">${row.bid.mw} MW</span>
+                                                    <span style="font-size:11px;font-weight:600;color:${row.bid.type === 'buy' ? '#27ae60' : '#e74c3c'};">${row.bid.type === 'buy' ? 'pirkimas' : 'pardavimas'}</span>
+                                                    ${row.submitted ? '<span style="font-size:10px;background:#e8f8f0;color:#1e8449;padding:2px 8px;border-radius:12px;">pateikta</span>' : '<span style="font-size:10px;background:#fef9e7;color:#d68910;padding:2px 8px;border-radius:12px;">juodraštis</span>'}
+                                                ` : '<span style="color:#ccc;font-size:11px;">— nėra pasiūlymo</span>'}
+                                            </div>
+                                        `;
+            }).join('') : '<p style="color:#bbb;text-align:center;padding:16px;font-size:12px;">Nėra komandų</p>'}
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+
+            document.body.insertAdjacentHTML('beforeend', html);
+
+            setTimeout(() => {
+                const canvas = document.getElementById(`supplyChart_${modalId}`);
+                if (canvas) {
+                    const maxQuantity = totalSupply * 1.2;
+                    const demandPoints = generateDemandCurve(maxQuantity, mp, round, hour);
+                    renderSupplyChart(canvas, supplyData, demand, demandPoints, round, hour);
+                }
+            }, 50);
+        }
+        function generateSupplyStackForHour(round, hour, clearingPrice) {
+            let seed = round * 31 + hour * 7;
+            const rng = () => {
+                seed = (seed * 16807) % 2147483647;
+                return (seed - 1) / 2147483646;
+            };
+
+            const groups = [
+                { name: 'Vėjas', color: '#4A90E2', base: 200, priceRange: { min: -5, max: 15 } },
+                { name: 'Saulė', color: '#F5A623', base: 150, priceRange: { min: 0, max: 25 } },
+                { name: 'Vanduo', color: '#2ECC71', base: 120, priceRange: { min: 20, max: 55 } },
+                { name: 'Dujos', color: '#7B8D8E', base: 175, priceRange: { min: 45, max: 85 } },
+                { name: 'Kita', color: '#9B59B6', base: 165, priceRange: { min: 60, max: 120 } }
+            ];
+
+            const dayMults = [
+                [0.8, 0.9, 1.0, 1.1, 1.2],
+                [0.7, 1.0, 1.1, 0.9, 1.3],
+                [1.2, 0.8, 1.1, 0.9, 1.0],
+                [1.1, 1.2, 0.7, 1.0, 0.9],
+                [1.0, 1.1, 0.9, 1.2, 0.8]
+            ];
+            const mult = dayMults[(round - 1) % dayMults.length];
+
+            const items = [];
+
+            groups.forEach((g, gi) => {
+                for (let i = 0; i < 5; i++) {
+                    const hourFactor = 0.6 + (hour / 24) * 0.8;
+                    const value = Math.round(g.base * mult[gi] * hourFactor * (0.7 + rng() * 0.6));
+                    const finalValue = Math.max(15, Math.min(300, value));
+
+                    let price = g.priceRange.min + rng() * (g.priceRange.max - g.priceRange.min);
+                    price = Math.round(price * 10) / 10;
+
+                    items.push({
+                        label: `${g.name} ${i + 1}`,
+                        value: finalValue,
+                        color: g.color,
+                        price: price
+                    });
+                }
+            });
+
+            // Sort by price ascending (supply curve)
+            items.sort((a, b) => a.price - b.price);
+
+            // Ensure the clearing price is within range
+            const minPrice = Math.min(...items.map(i => i.price));
+            const maxPrice = Math.max(...items.map(i => i.price));
+
+            if (clearingPrice < minPrice) {
+                const shift = minPrice - clearingPrice + 5;
+                items.forEach(i => i.price -= shift);
+            } else if (clearingPrice > maxPrice) {
+                const shift = clearingPrice - maxPrice + 5;
+                items.forEach(i => i.price += shift);
+            }
+
+            // Re-sort after adjustments
+            items.sort((a, b) => a.price - b.price);
+
+            return {
+                labels: items.map(i => i.label),
+                values: items.map(i => i.value),
+                colors: items.map(i => i.color),
+                prices: items.map(i => i.price)
+            };
+        }
+        // Render chart into interim result canvas
+        async function renderChartInto(canvasId, s) {
+            const ctx = document.getElementById(canvasId); if (!ctx) return;
+            const round = Math.max(s.currentRound - 1, s.currentRound || 1);
+            const prices = await getOrGenPrices(s, round);
+            const labels = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0') + ':00');
+
+            const teamDatasets = s.teams.map((t, ti) => {
+                const bidData = Array(24).fill(null);
+                const submitted = (t.bids || []).find(b => b.round === round && b.submitted);
+                if (submitted && t.bidRows && t.bidRows[round]) {
+                    t.bidRows[round].forEach((row, i) => { if (row && row.price) bidData[i] = +row.price; });
+                }
+                const color = TEAM_COLORS[ti % TEAM_COLORS.length];
+                return {
+                    label: t.name, data: bidData, type: 'line', borderColor: color, backgroundColor: 'transparent',
+                    pointBackgroundColor: color, pointRadius: 4, borderWidth: 2.5, tension: 0.2, spanGaps: false
+                };
+            }).filter(ds => ds.data.some(v => v !== null));
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: 'Rinkos kaina', data: prices,
+                            backgroundColor: 'rgba(100,160,255,.4)', borderColor: 'rgba(100,160,255,.7)',
+                            borderWidth: 1, borderRadius: 3, type: 'bar', order: 10
+                        },
+                        ...teamDatasets
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: true, position: 'top', labels: { color: '#ccc', font: { size: 11 }, boxWidth: 14, padding: 10 } } },
+                    scales: {
+                        y: { beginAtZero: false, ticks: { color: '#aaa', font: { size: 10 }, callback: v => v + '€' }, grid: { color: 'rgba(255,255,255,.08)' } },
+                        x: { ticks: { color: '#aaa', font: { size: 9 }, maxRotation: 45 }, grid: { display: false } }
+                    },
+                    animation: { duration: 500 }
+                }
+            });
+        }
+        // ── HELPERS ────────────────────────────────────
+        function toggleHourBids(hourId) {
+            const content = document.getElementById(hourId);
+            const icon = document.getElementById(hourId + '_icon');
+
+            if (content) {
+                if (content.style.display === 'none' || content.style.display === '') {
+                    content.style.display = 'block';
+                    if (icon) icon.textContent = '▼';
+                } else {
+                    content.style.display = 'none';
+                    if (icon) icon.textContent = '▶';
+                }
+            }
+        }
+        // Draw demand curve overlay on the supply chart
+        let demandCurveDrawn = false;
+        function drawDemandCurveOnSupplyChart(chart, demandPoints, clearingPrice) {
+            if (!chart || !chart.scales || !chart.scales.x || !chart.scales.y) return;
+
+            const ctx = chart.ctx;
+            const yScale = chart.scales.y;
+
+            ctx.save();
+
+            // Draw demand curve (price vs quantity relationship)
+            ctx.beginPath();
+            ctx.strokeStyle = '#E74C3C';
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([]);
+
+            let firstPoint = true;
+            for (let i = 0; i < demandPoints.length; i++) {
+                const x = chart.scales.x.getPixelForValue(demandPoints[i].x);
+                const y = yScale.getPixelForValue(demandPoints[i].y);
+
+                if (x >= chart.chartArea.left && x <= chart.chartArea.right &&
+                    y >= chart.chartArea.top && y <= chart.chartArea.bottom) {
+                    if (firstPoint) {
+                        ctx.moveTo(x, y);
+                        firstPoint = false;
+                    } else {
+                        ctx.lineTo(x, y);
+                    }
+                }
+            }
+            ctx.stroke();
+
+            // Draw horizontal dashed line at clearing price
+            if (clearingPrice !== null && clearingPrice !== undefined) {
+                const clearingY = yScale.getPixelForValue(clearingPrice);
+
+                if (clearingY >= chart.chartArea.top && clearingY <= chart.chartArea.bottom) {
+                    ctx.beginPath();
+                    ctx.moveTo(chart.chartArea.left, clearingY);
+                    ctx.lineTo(chart.chartArea.right, clearingY);
+                    ctx.strokeStyle = '#F39C12';
+                    ctx.lineWidth = 2.5;
+                    ctx.setLineDash([8, 6]);
+                    ctx.stroke();
+
+                    // Add price label
+                    ctx.font = 'bold 10px sans-serif';
+                    ctx.fillStyle = '#F39C12';
+                    ctx.shadowBlur = 0;
+                    ctx.setLineDash([]);
+                    ctx.fillText(`${clearingPrice.toFixed(2)} €/MWh`, chart.chartArea.right - 85, clearingY - 4);
+                }
+            }
+
+            ctx.restore();
+        }
+        // excess function
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        function getCurrentBid(t, r) {
+            // First check bidRows for the current round
+            if (t.bidRows && t.bidRows[r]) {
+                // Check if there are any bids in bidRows for this round
+                const hasBids = t.bidRows[r].some(hourBids => hourBids && hourBids.length > 0);
+                if (hasBids) {
+                    // Find the first bid to display as "current bid"
+                    for (let hour = 0; hour < 24; hour++) {
+                        if (t.bidRows[r][hour] && t.bidRows[r][hour].length > 0) {
+                            const firstBid = t.bidRows[r][hour][0];
+                            return {
+                                price: firstBid.price,
+                                mw: firstBid.mw,
+                                type: firstBid.type,
+                                submitted: true
+                            };
+                        }
+                    }
+                }
+            }
+
+            // Fallback to bids array - check if any bid exists for this round
+            const roundBids = (t.bids || []).filter(b => b.round === r);
+            if (roundBids.length > 0) {
+                // Check if any bid is marked as submitted
+                const hasSubmitted = roundBids.some(b => b.submitted === true);
+                const firstBid = roundBids[0];
+                return {
+                    price: firstBid.price,
+                    mw: firstBid.volume_mwh || firstBid.mw,
+                    type: firstBid.bid_type ? 'buy' : 'sell',
+                    submitted: hasSubmitted
+                };
+            }
+
+            return null;
+        }
+        function calcBidStatus(s) {
+            let sub = 0, dft = 0;
+            s.teams.forEach(t => {
+                // Check if team has submitted bids for current round in bidRows
+                const hasBidsInRows = (t.bidRows && t.bidRows[s.currentRound] &&
+                    t.bidRows[s.currentRound].some(hourBids => hourBids && hourBids.length > 0));
+
+                // Check bids array
+                const roundBids = (t.bids || []).filter(b => b.round === s.currentRound);
+                const hasBidsInArray = roundBids.length > 0;
+                const isSubmitted = roundBids.some(b => b.submitted === true);
+
+                if (hasBidsInRows || (hasBidsInArray && isSubmitted)) {
+                    sub++;
+                } else if (hasBidsInArray && !isSubmitted) {
+                    dft++;
+                }
+                // Note: Teams with no bids are simply not counted in either category
+            });
+            return { submitted: sub, draft: dft };
+        }
+        function statusLabel(st) { return { waiting: 'Laukiama', active: 'Aktyvi', finished: 'Baigta' }[st] || st; }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            if (modal) modal.classList.remove('open');
+            if (id === 'playerModal' && pgvChartInstance) {
+                pgvChartInstance.destroy();
+                pgvChartInstance = null;
+            }
+            if (window.projectorChartInstance) {
+                try { window.projectorChartInstance.destroy(); } catch (e) { }
+                window.projectorChartInstance = null;
+            }
+        }
+        /*
+        function closeModal(id) { document.getElementById(id).classList.remove('open'); if (id === 'playerModal' && pgvChartInstance) { pgvChartInstance.destroy(); pgvChartInstance = null; } }
+        */
+        function closeAllModals() {
+            document.querySelectorAll('.modal-bd').forEach(m => m.classList.remove('open'));
+            if (pgvChartInstance) {
+                pgvChartInstance.destroy();
+                pgvChartInstance = null;
+            }
+            if (hourSupplyChartInstance) {
+                try {
+                    hourSupplyChartInstance.destroy();
+                } catch (e) { }
+                hourSupplyChartInstance = null;
+            }
+        }
+        function toast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 2800); }
+        function nav(path) { window.location.href = path; }
+        function logout() { if (confirm('Atsijungti?')) { sessionStorage.removeItem('isAdmin'); window.location.href = '/pages/login.html'; } }
+        // ── INIT ───────────────────────────────────────
+        loadState();
+        renderActiveSessions();
+        renderPreviousSessions();
+    </script>
+</body>
+</html>
