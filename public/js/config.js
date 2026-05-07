@@ -15,7 +15,7 @@ if (window.location.hostname === 'localhost' ||
     const BACKEND_URL = 'https://energy-trading-backend-pqde.onrender.com';
 
     window.CONFIG.API_BASE = BACKEND_URL;
-    window.CONFIG.WS_BASE = BACKEND_URL.replace(/^http/, 'wss');
+    window.CONFIG.WS_BASE = BACKEND_URL.replace(/^http/, 'ws');
     window.CONFIG.ENV = 'production';
     console.log('[CONFIG] Running in production mode');
 }
